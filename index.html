@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Neuropsiquiatría y Farmacología Clínica — Estudio interactivo</title>
+<style>
+:root{
+  --bg:#FFFFFF; --bg-soft:#FBF8F5; --border:#E8DED5; --text:#2B2220; --text-muted:#6B5B55;
+  --burdeo:#7A1F36; --burdeo-soft:#F6E8EB; --rosa:#F4D9DE; --cafe:#8B5E3C; --cafe-soft:#F3EAE0;
+  --durazno:#FBE8D8; --salvia:#DDE8DA; --salvia-dark:#3F6B4A;
+  --chip:#F3EAE0; --chip-text:#4A3426;
+  --radius:9px; --nav-h:64px;
+  --fs-body:16px; --fs-small:13px;
+  font-size:var(--fs-body);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+h1,h2,h3,h4{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--burdeo);line-height:1.2}
+h2{font-size:clamp(1.15rem,2.6vw,1.55rem)}
+h3{font-size:clamp(1rem,2.2vw,1.25rem);color:var(--cafe)}
+h4{font-size:clamp(.92rem,2vw,1.05rem);color:var(--cafe)}
+p,li,label,button,span,div{font-size:var(--fs-body)}
+small,.small{font-size:var(--fs-small);color:var(--text-muted)}
+strong,b{color:var(--burdeo);font-weight:700}
+a{color:var(--burdeo)}
+
+#app{height:100dvh;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+#topbar{flex:0 0 auto;display:flex;align-items:center;gap:.5rem;padding:.55rem .8rem;
+  border-bottom:1px solid var(--border);background:var(--bg);min-height:48px}
+#topbar .brand{font-family:Georgia,serif;font-weight:700;color:var(--burdeo);font-size:.95rem;flex:1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#topbar button{min-height:40px}
+#progress-wrap{flex:0 0 auto;height:4px;background:var(--bg-soft)}
+#progress-bar{height:100%;width:0;background:var(--burdeo);transition:width .25s ease}
+#view{flex:1 1 auto;min-height:0;position:relative;overflow:hidden}
+#bottombar{flex:0 0 auto;display:flex;align-items:center;gap:.5rem;justify-content:space-between;
+  padding:.5rem .8rem calc(.5rem + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border);
+  background:var(--bg);min-height:var(--nav-h)}
+#bottombar .mid{flex:1;text-align:center;color:var(--text-muted);font-size:.78rem;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+button{font-family:inherit;cursor:pointer;border-radius:var(--radius);border:1px solid var(--border);
+  background:#fff;color:var(--text);padding:.5rem .85rem;min-height:44px;font-size:.9rem;
+  transition:background .15s,border-color .15s;touch-action:manipulation}
+button:hover{border-color:var(--burdeo)}
+button:focus-visible{outline:2px solid var(--burdeo);outline-offset:2px}
+button.primary{background:var(--burdeo);color:#fff;border-color:var(--burdeo)}
+button.primary:hover{background:#631428}
+button.ghost{background:transparent;border-color:transparent;color:var(--burdeo);padding:.4rem .6rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* ---------- Slide system (cero scroll) ---------- */
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;padding:.8rem .9rem 1rem;
+  overflow:hidden;opacity:0;visibility:hidden;transition:opacity .18s;min-height:0}
+.slide.active{opacity:1;visibility:visible}
+.slide-scroll{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.55rem}
+.slide-scroll.scrollable{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.slide-scroll.scrollable::-webkit-scrollbar{width:4px}
+.slide-scroll.scrollable::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ---------- Cards & chips ---------- */
+.card{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius);padding:.6rem .75rem}
+.card h3{margin-bottom:.2rem}
+.card p{font-size:.9rem}
+.card.burdeo-b{border-left:4px solid var(--burdeo)}
+.card.cafe-b{border-left:4px solid var(--cafe);background:var(--cafe-soft)}
+.card.marker{background:var(--rosa);border-color:transparent}
+.card.marker strong{color:#4A1424}
+.chip{display:inline-block;background:var(--chip);color:var(--chip-text);border-radius:14px;
+  padding:.12rem .55rem;font-size:.72rem;font-weight:600;margin:.1rem .15rem .1rem 0}
+.chip.g-ATC{background:#F4D9DE}.chip.g-IMAO{background:#FBE8D8}.chip.g-ISRS{background:#F3EAE0}
+.chip.g-DUAL{background:#EAD9E3}.chip.g-IRDN{background:#DDE8DA}.chip.g-NaSSA{background:#F2DDD1}
+.chip.g-TIPICO{background:#F6EBCB}.chip.g-ATIPICO{background:#E9E4DC}.chip.g-BZD{background:#F4D9DE}
+.chip.g-ANTID{background:#FBE8D8}.chip.g-EST{background:#DDE8DA}.chip.g-HIPN{background:#EAD9E3}
+.chip.g-ESTIM{background:#F6EBCB}.chip.g-NEURO{background:#F2DDD1}
+.chip.g-U1{background:#F3EAE0}.chip.g-U2{background:#DDE8DA}.chip.g-U3{background:#F4D9DE}
+
+/* ---------- Tabs (ficha) ---------- */
+.tabbar{display:flex;flex-wrap:wrap;gap:.25rem;flex:0 0 auto}
+.tabbar button{flex:1 1 auto;min-width:0;padding:.35rem .4rem;font-size:.72rem;min-height:36px;
+  background:var(--bg-soft);border-color:var(--border)}
+.tabbar button[aria-selected="true"]{background:var(--burdeo);color:#fff;border-color:var(--burdeo)}
+.tabpanel{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.5rem}
+.tabpanel .panel-body{flex:1 1 auto;min-height:0;overflow:auto}
+.tabpanel .panel-body::-webkit-scrollbar{width:4px}
+.tabpanel .panel-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ---------- Reveal cards (recuperación) ---------- */
+.reveal-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.reveal-btn{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius);
+  padding:.55rem .6rem;text-align:left;min-height:44px;font-size:.82rem;display:flex;flex-direction:column;gap:.15rem}
+.reveal-btn .lbl{font-weight:700;color:var(--cafe);font-size:.72rem;text-transform:uppercase;letter-spacing:.02em}
+.reveal-btn .val{display:none;color:var(--text);font-size:.82rem}
+.reveal-btn.open .val{display:block}
+.reveal-btn.open{background:#fff;border-color:var(--burdeo)}
+.reveal-btn.done{background:var(--salvia)}
+.reveal-btn.dudoso{background:var(--durazno)}
+.reveal-btn.no{background:var(--rosa)}
+
+/* ---------- Casos ---------- */
+.caso-vineta{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:.65rem .8rem;font-size:.9rem}
+.caso-preg{font-weight:700;color:var(--burdeo);margin:.55rem 0 .35rem;font-size:.92rem}
+.opts{display:flex;flex-direction:column;gap:.4rem}
+.opt{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:.55rem .7rem;
+  text-align:left;font-size:.86rem;min-height:44px;display:flex;gap:.5rem;align-items:flex-start}
+.opt:hover{border-color:var(--burdeo)}
+.opt .letra{font-weight:700;color:var(--cafe);min-width:1.1em}
+.opt.correct{background:var(--salvia);border-color:var(--salvia-dark)}
+.opt.incorrect{background:var(--rosa);border-color:var(--burdeo)}
+.opt.dim{opacity:.55}
+.fb{margin-top:.5rem;padding:.6rem .75rem;border-radius:var(--radius);font-size:.84rem;display:none}
+.fb.show{display:block}
+.fb.ok{background:var(--salvia);border-left:4px solid var(--salvia-dark)}
+.fb.no{background:var(--rosa);border-left:4px solid var(--burdeo)}
+.fb h4{margin-bottom:.25rem}
+.fb ol,.fb ul{margin:.25rem 0 .25rem 1.1rem}
+.fb li{font-size:.82rem;margin:.12rem 0}
+.fb .distractor{margin:.18rem 0}
+.conf-row{display:flex;gap:.35rem;flex-wrap:wrap;margin:.4rem 0}
+.conf-row button{flex:1 1 auto;font-size:.78rem;padding:.4rem .5rem}
+.conf-row button.sel{background:var(--burdeo);color:#fff;border-color:var(--burdeo)}
+.selfexp{width:100%;min-height:52px;border:1px solid var(--border);border-radius:var(--radius);
+  padding:.5rem;font-family:inherit;font-size:.85rem;resize:vertical;background:#fff}
+
+/* ---------- Menú ---------- */
+.menu{display:flex;flex-direction:column;height:100%;overflow-y:auto;padding:.8rem .9rem 1rem;gap:.6rem}
+.menu::-webkit-scrollbar{width:4px}.menu::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.menu-hero{text-align:center;padding:.4rem 0 .2rem}
+.menu-hero h1{font-size:clamp(1.15rem,3.2vw,1.6rem)}
+.menu-hero p{font-size:.82rem;color:var(--text-muted);max-width:38ch;margin:.35rem auto 0}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.mode-card{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius);
+  padding:.7rem .75rem;text-align:left;display:flex;flex-direction:column;gap:.2rem;min-height:84px}
+.mode-card:hover{border-color:var(--burdeo);background:#fff}
+.mode-card .n{font-family:Georgia,serif;font-weight:700;color:var(--burdeo);font-size:.95rem}
+.mode-card .d{font-size:.74rem;color:var(--text-muted);line-height:1.3}
+.mode-card .p{font-size:.7rem;color:var(--cafe);font-weight:600}
+.global-prog{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;padding:.2rem 0 .4rem}
+.global-prog span{font-size:.7rem;color:var(--text-muted)}
+
+/* ---------- Tabla comparativa (paginated) ---------- */
+.tabla-page{display:grid;grid-template-columns:1fr;gap:.4rem}
+.rowcard{background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius);padding:.5rem .65rem}
+.rowcard .grp{font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--cafe);letter-spacing:.03em}
+.rowcard .nom{font-weight:700;color:var(--burdeo);font-size:.9rem;margin:.05rem 0}
+.rowcard .meta{font-size:.78rem;color:var(--text-muted);line-height:1.3}
+.rowcard .meta b{color:var(--cafe);font-weight:600}
+@media(min-width:640px){
+  .tabla-page{grid-template-columns:1fr 1fr}
+  .reveal-grid{grid-template-columns:1fr 1fr 1fr}
+  .menu-grid{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1000px){
+  .menu-grid{grid-template-columns:1fr 1fr 1fr}
+  .tabla-page{grid-template-columns:1fr 1fr 1fr 1fr}
+}
+
+/* ---------- Flip cards (alertas) ---------- */
+.flip-grid{display:grid;grid-template-columns:1fr;gap:.45rem}
+.flip{perspective:900px;min-height:70px}
+.flip-inner{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d;cursor:pointer}
+.flip.open .flip-inner{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:.55rem .7rem;
+  display:flex;flex-direction:column;justify-content:center;border:1px solid var(--border);min-height:70px}
+.flip-front{background:var(--bg-soft)}
+.flip-back{background:var(--durazno);transform:rotateY(180deg);border-color:var(--cafe)}
+.flip-front .t{font-weight:700;color:var(--cafe);font-size:.85rem}
+.flip-front .s{font-size:.74rem;color:var(--text-muted)}
+
+/* ---------- Misc ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:.4rem;font-size:.72rem;color:var(--text-muted)}
+.legend span{display:inline-flex;align-items:center;gap:.25rem}
+.dot{width:.7rem;height:.7rem;border-radius:50%;display:inline-block;border:1px solid var(--border)}
+.dot.d0{background:#fff}.dot.d1{background:var(--durazno)}.dot.d2{background:var(--salvia)}
+.leer{font-size:.86rem}
+.leer p{margin:.3rem 0}
+.leer ul{margin:.2rem 0 .3rem 1.1rem}
+.leer li{font-size:.84rem;margin:.15rem 0}
+.centro{text-align:center}
+.mt{margin-top:.4rem}.mb{margin-bottom:.4rem}
+.note{background:var(--cafe-soft);border-left:3px solid var(--cafe);border-radius:6px;padding:.4rem .6rem;font-size:.8rem}
+.tag-complemento{background:var(--durazno);color:#4A3426;border-radius:10px;padding:.05rem .45rem;font-size:.65rem;font-weight:700;margin-left:.3rem}
+svg.ic{width:1em;height:1em;vertical-align:-.12em;stroke:currentColor;fill:none;stroke-width:2}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* AJUSTE-TAMANO-V1: letra mas grande y mejor uso del espacio */
+:root{
+  --fs-body:clamp(17px,calc(12px + 1.3vmin),24px);
+  --fs-small:calc(var(--fs-body) * .82);
+  --nav-h:68px;
+}
+@media (max-width:700px) and (orientation:portrait){ :root{ --fs-body:18px; } }
+
+#topbar{min-height:56px}
+#topbar .brand{font-size:1.1rem}
+#topbar button{min-height:46px}
+#topInfo{font-size:.9rem}
+#btnFs svg{width:1.6rem;height:1.6rem}
+#bottombar button{min-height:52px;font-size:1rem;padding:.55rem 1.2rem}
+#bottombar .mid{font-size:.95rem}
+.slide{padding:1rem 1.2rem 1.2rem}
+
+/* Ficha de farmaco */
+#aprender .flex-between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+#aprender h2{font-size:clamp(1.6rem,5.5vmin,3rem)}
+#aprender .chip{font-size:.9rem;padding:.25rem .85rem}
+#aprender .small{font-size:.95rem}
+#aprender .slide-scroll{gap:.8rem}
+
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.tabbar button{min-height:54px;font-size:1rem;padding:.4rem .5rem;line-height:1.15}
+@media (min-width:900px) and (min-height:521px){ .tabbar{grid-template-columns:repeat(6,1fr)} }
+@media (max-height:520px){
+  .tabbar{grid-template-columns:repeat(6,1fr)}
+  .tabbar button{min-height:44px;font-size:.8rem}
+  #aprender h2{font-size:1.4rem}
+}
+
+#panelBody{display:flex;flex-direction:column;overflow:auto}
+#panelBody .card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;
+  font-size:var(--fit-fs,1.6rem);line-height:1.4;padding:1rem 1.3rem}
+#panelBody .card p,#panelBody .card strong{font-size:inherit}
+#panelBody .card h4{font-size:.7em;margin-bottom:.5em;text-transform:uppercase;letter-spacing:.05em}
+
+/* Modo recuperacion y mapa del grupo */
+.reveal-btn{font-size:1rem;padding:.8rem .9rem;min-height:56px}
+.reveal-btn .lbl{font-size:.85rem}
+.reveal-btn .val{font-size:.98rem}
+#revealGrid{flex:1 1 auto;grid-auto-rows:1fr}
+#evalRow button{min-height:52px;font-size:1rem;flex:1 1 auto}
+
+/* Casos clinicos */
+.caso-vineta{font-size:1rem}
+.caso-preg{font-size:1.05rem}
+.opt{font-size:.95rem;min-height:52px}
+.fb{font-size:.92rem}
+.fb li{font-size:.9rem}
+.conf-row button{font-size:.95rem;min-height:48px}
+
+/* Menu y tabla comparativa */
+.menu-hero p{font-size:.95rem}
+.mode-card .n{font-size:1.1rem}
+.mode-card .d{font-size:.85rem}
+.mode-card .p{font-size:.78rem}
+.rowcard .nom{font-size:1.05rem}
+.rowcard .meta{font-size:.9rem}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"></head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <button class="ghost" id="btnHome" aria-label="Menú principal">◀ Menú</button>
+    <div class="brand" id="brand">Neuropsiquiatría y Farmacología Clínica</div>
+    <span class="small" id="topInfo"></span>
+    <button class="ghost" id="btnFs" aria-label="Pantalla completa" title="Pantalla completa (tecla F)" hidden>
+      <svg class="ic" id="icFsIn" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      <svg class="ic" id="icFsOut" viewBox="0 0 24 24" style="display:none"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+    </button>
+  </div>
+  <div id="progress-wrap"><div id="progress-bar"></div></div>
+  <div id="view" aria-live="polite"></div>
+  <div id="bottombar">
+    <button id="btnPrev" aria-label="Anterior">◀ Anterior</button>
+    <div class="mid" id="midInfo">Inicio</div>
+    <button id="btnNext" aria-label="Siguiente">Siguiente ▶</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA_UNIDADES — Unidades 1 y 2 (fuente: material)
+   ============================================================ */
+const DATA_UNIDADES = {
+  U1: {
+    titulo: "Unidad 1 — Trastornos Somatomorfos",
+    intro: "Del DSM-III al DSM-5: la 'histeria' clásica se dividió en trastornos somatomorfos y disociativos. El DSM-5 sustituye 'somatomorfos' por Trastornos de Síntomas Somáticos (TSS) y elimina la dicotomía orgánico/psicológico.",
+    definiciones: [
+      {t:"Histeria clásica", d:"Alteración de conciencia, motricidad o sensibilidad vinculada a motivos no conscientes con significado simbólico. Desaparece en DSM-III (1980)."},
+      {t:"Tránsito al DSM-5", d:"Se elimina el requisito de síntomas 'médicamente inexplicables'. Foco en la respuesta psicológica desproporcionada (cogniciones, emociones, conductas) ante síntomas corporales, que pueden coexistir con enfermedad médica."},
+      {t:"TSS", d:"≥1 síntoma somático que causa malestar (Criterio A) + pensamientos persistentes sobre gravedad, ansiedad elevada y/o tiempo/energía excesivos (Criterio B) + >6 meses (Criterio C)."},
+      {t:"Ansiedad por Enfermedad", d:"Preocupación excesiva y temor persistente a padecer o contraer enfermedad grave. A diferencia del TSS, no hay síntomas somáticos o son mínimos."},
+      {t:"Conversión (Síntomas Neurológicos Funcionales)", d:"≥1 síntoma de alteración motora o sensitiva voluntaria (parálisis, debilidad, crisis no epilépticas, anestesia, ceguera, disfagia) con incompatibilidad neurofisiológica evidente."},
+      {t:"Factores Psicológicos que Influyen en Otras Afecciones Médicas", d:"Factores psicológicos o conductuales que interfieren negativamente en el curso, tratamiento o evolución de una patología médica diagnosticada."},
+      {t:"Trastorno Facticio", d:"Falsificación consciente e intencionada de signos, síntomas o lesiones (en uno mismo o en otro) con objetivo primario de asumir el rol de enfermo, sin incentivos externos evidentes."}
+    ],
+    ideas: [
+      "Somatización: síntomas inespecíficos, fluctuantes, afectivos/polimorfos, 'bella indiferencia', policonsultas, beneficios transitorios. Enfermedad somática: síntomas claros, específicos, consistentes, focalizados, etiología objetivable.",
+      "El diagnóstico de TSS no invalida el dolor: el sufrimiento es genuino y requiere validación; no se suspende la evaluación médica.",
+      "Especificadores de TSS: con predominio de dolor, persistente, y gravedad (leve, moderada, grave)."
+    ],
+    resolver: [
+      {p:"Identificar la manifestación principal", d:"Predominan síntomas neurológicos deficitarios incongruentes → Conversión; múltiples quejas somáticas + angustia obsesiva → TSS; temor a estar enfermo sin síntomas mayores → Ansiedad por Enfermedad; falsificación activa → Facticio o Simulación."},
+      {p:"Evaluar el Criterio B (respuesta psicológica)", d:"Confirmar catastrofización cognitiva, angustia desmedida o conductas de comprobación médica compulsiva."},
+      {p:"Diferenciar Facticio de Simulación", d:"Ganancia secundaria directa (económica, legal, laboral) → Simulación. Solo buscar atención/asumir rol de enfermo → Facticio."},
+      {p:"Plan de intervención", d:"Alianza terapéutica, validar la vivencia sin confrontación directa, evitar repetir exámenes invasivos innecesarios."}
+    ]
+  },
+  U2: {
+    titulo: "Unidad 2 — Trastornos de la Conducta Alimentaria",
+    intro: "Patologías psiquiátricas complejas, curso habitualmente crónico, alta comorbilidad, elevada resistencia al tratamiento y riesgo vital si no se abordan a tiempo. Origen multifactorial (biopsicosocial).",
+    definiciones: [
+      {t:"Anorexia Nerviosa (AN)", d:"Restricción drástica de ingesta respecto a requerimientos, peso significativamente bajo para edad/sexo. Temor intenso a ganar peso y distorsión grave de la percepción corporal. Subtipos: restrictivo y con atracones/purgas."},
+      {t:"Bulimia Nerviosa (BN)", d:"Atracones (ingesta voraz a solas, corto tiempo) seguidos de conductas compensatorias inapropiadas (vómitos, laxantes, diuréticos, enemas, ejercicio compulsivo) con culpa y vergüenza."},
+      {t:"Trastorno por Atracones (TA)", d:"Atracones recurrentes con pérdida de control y malestar posterior, sin conductas compensatorias de purga."},
+      {t:"ARFID", d:"Restricción de la ingesta sin alteración de la imagen corporal ni miedo a engordar: aversiones sensoriales, inapetencia primaria o evitación aversiva postraumática (temor a atragantarse o vomitar)."}
+    ],
+    neuro: [
+      "Dopamina: alteración de vías de recompensa. En AN ↑ receptores D2/D3 en caudado/putamen (evitación del daño, rigor compulsivo); en BN menor liberación tónica estriatal de dopamina.",
+      "Serotonina: regula apetito e impulsividad. En AN y BN mayor unión al receptor 5-HT1A en PET.",
+      "Estructuras: ↓ grosor cortical y volumen de sustancia gris en AN (reversible con recuperación de peso). Alteración de conectividad de ínsula (interocepción, percepción gustativa) y corteza orbitofrontal (OFC)."
+    ],
+    signos: [
+      "Signo de Russell: callosidades/lesiones en dorso de la mano por roce dental.",
+      "Erosión del esmalte dental.",
+      "Hipertrofia parotídea bilateral.",
+      "Hipokalemia con alcalosis metabólica por pérdida de ácido clorhídrico."
+    ],
+    psico: [
+      "Ritualización del comer (cortar comida en trozos microscópicos, esconderla).",
+      "Uso de ropa holgada.",
+      "'Ilusión de frescor vital' pese al deterioro caquéctico."
+    ],
+    resolver: [
+      {p:"Evaluar IMC y estado nutricional", d:"IMC <17 orienta a AN. Peso normal o alternante con purgas → BN. Sobrepeso/obesidad sin purgas → TA."},
+      {p:"Verificar distorsión de la imagen corporal", d:"Miedo a engordar + alteración perceptiva → AN o BN. Sin alteración perceptiva ni deseo de adelgazar → ARFID."},
+      {p:"Analizar la dinámica de las purgas", d:"AN purgativa (bajo peso extremo + purgas) vs BN (peso normal/límite + purgas + atracones)."},
+      {p:"Identificar urgencias médicas", d:"Descartar desequilibrios hidroelectrolíticos graves (hipokalemia), bradicardia extrema, hipotermia o arritmias que requieran hospitalización."}
+    ]
+  }
+};
+
+/* ============================================================
+   DATA_FARMACOS — 43 entradas (fuente: material)
+   ============================================================ */
+const DATA_FARMACOS = [
+{id:"amitriptilina",grupo:"ATC",nombre:"Amitriptilina",
+ queEs:"Antidepresivo clásico tricíclico de primera generación.",
+ funcion:"Bloquea la recaptura de serotonina y noradrenalina (SERT y NET). Antagonista competitivo de receptores muscarínicos (M1), histaminérgicos (H1) y adrenérgicos (alfa-1).",
+ indica:"Depresión mayor, dolor crónico, prevención de migraña e insomnio.",
+ contra:"Antecedentes familiares de muerte súbita o prolongación del QTc, coadministración con IMAO y glaucoma de ángulo cerrado.",
+ importante:"Fuerte efecto sedante y aumento de peso por potente antagonismo H1 y M1.",
+ clave:"Vigilancia estricta de efectos anticolinérgicos (boca seca, estreñimiento severo, retención urinaria) y riesgo de arritmias por QT e hipotensión ortostática en adultos mayores (riesgo de caídas)."},
+{id:"clomipramina",grupo:"ATC",nombre:"Clomipramina",
+ queEs:"Antidepresivo tricíclico con mayor selectividad sobre la serotonina que otros miembros del grupo.",
+ funcion:"Inhibición potente de la recaptura de serotonina y en menor medida noradrenalina, con antagonismo multirreceptor (M1, H1, alfa-1).",
+ indica:"Trastorno Obsesivo Compulsivo (TOC) (indicación de elección dentro de los ATC) y depresión mayor.",
+ contra:"Cardiopatías graves, uso simultáneo con IMAO, glaucoma de ángulo cerrado y antecedentes de prolongación del QTc.",
+ importante:"Uno de los ATC con mayor capacidad para disminuir el umbral convulsivo y desencadenar síndrome serotoninérgico si se combina con otros serotoninérgicos.",
+ clave:"Atento a somnolencia, disfunción sexual elevada, temblor y estreñimiento. Monitorizar electrocardiograma si refiere palpitaciones."},
+{id:"imipramina",grupo:"ATC",nombre:"Imipramina",
+ queEs:"Antidepresivo tricíclico histórico utilizado ampliamente en pediatría y psiquiatría general.",
+ funcion:"Bloqueo de la recaptura de serotonina y noradrenalina, con acción bloqueante colinérgica e histaminérgica.",
+ indica:"Enuresis nocturna infantil y trastornos depresivos.",
+ contra:"Coadministración con IMAO, glaucoma de ángulo cerrado y patología cardíaca previa.",
+ importante:"Su indicación característica en la clase para exámenes es el tratamiento de la enuresis.",
+ clave:"Vigilar efectos gastrointestinales, hipotensión ortostática y alteraciones de la conducción cardíaca en niños y adultos."},
+{id:"nortriptilina",grupo:"ATC",nombre:"Nortriptilina",
+ queEs:"Antidepresivo tricíclico, metabolito activo de la amitriptilina.",
+ funcion:"Inhibición predominantemente noradrenérgica sobre el transportador NET y antagonismo en receptores M1, H1 y alfa-1.",
+ indica:"Trastornos depresivos, especialmente cuando se requiere menor sedación que con amitriptilina.",
+ contra:"Uso combinado con IMAO, intervalo QTc prolongado y glaucoma de ángulo cerrado.",
+ importante:"Presenta un perfil de efectos secundarios anticolinérgicos algo más tolerable en comparación con la amitriptilina.",
+ clave:"Monitorear presión arterial y síntomas de boca seca, constipación o visión borrosa."},
+{id:"desipramina",grupo:"ATC",nombre:"Desipramina",
+ queEs:"Antidepresivo tricíclico metabolito de la imipramina.",
+ funcion:"Inhibición selectiva del transportador de noradrenalina (NET) con menor afinidad por receptores serotoninérgicos.",
+ indica:"Depresión mayor.",
+ contra:"Coadministración con IMAO y cardiopatías preexistentes.",
+ importante:"Efecto más activador que sedante debido a su perfil noradrenérgico.",
+ clave:"Atento a taquicardia, temblor y cambios en la presión arterial."},
+
+{id:"imao",grupo:"IMAO",nombre:"IMAO (Moclobemida / Selegilina / generales)",
+ queEs:"Grupo antidepresivo clásico actualmente en desuso práctico en la clínica diaria.",
+ funcion:"Inhiben la enzima monoaminooxidasa. La MAO-A degrada serotonina y noradrenalina (y tiramina intestinal); la MAO-B degrada dopamina.",
+ indica:"Depresiones atípicas o refractarias a otros tratamientos.",
+ contra:"Uso concomitante con cualquier ISRS, dual, ATC o simpaticomiméticos. Contraindicado con alimentos ricos en tiramina (quesos maduros, vino tinto, embutidos, cerveza).",
+ importante:"Su uso está prácticamente descontinuado por la alta frecuencia de efectos adversos y el riesgo de crisis hipertensivas mortales y síndrome serotoninérgico.",
+ clave:"Paciente en IMAO que come queso o toma vino → crisis hipertensiva severa. Si se combina con sertralina o tramadol → síndrome serotoninérgico."},
+
+{id:"fluoxetina",grupo:"ISRS",nombre:"Fluoxetina",
+ queEs:"El ISRS prototípico de primera elección en múltiples cuadros psiquiátricos.",
+ funcion:"Bloqueo selectivo del transportador de serotonina (SERT), aumentando la serotonina en la hendidura sináptica. Leve acción antagonista 5HT2C (efecto activador).",
+ indica:"Depresión mayor (único ISRS aprobado en adolescentes), TOC, bulimia nerviosa y trastornos de ansiedad.",
+ contra:"Uso conjunto con IMAO o pimozida.",
+ importante:"Posee metabolito activo (norfluoxetina) con vida media extremadamente larga (días a semanas), por lo que es el ISRS con menor riesgo de síndrome de discontinuación.",
+ clave:"Al inicio puede generar agitación o insomnio por su efecto activador. Es el fármaco de elección en la clase para Bulimia Nerviosa a dosis altas."},
+{id:"paroxetina",grupo:"ISRS",nombre:"Paroxetina",
+ queEs:"Antidepresivo ISRS de alta potencia y vida media corta.",
+ funcion:"Bloqueo del transportador SERT. Posee cierta actividad anticolinérgica (M1) leve y débil inhibición de NET.",
+ indica:"Trastornos de ansiedad (pánico, fobia social, TAG), depresión y TOC.",
+ contra:"Uso en el embarazo (asociado a malformaciones cardíacas fetales) y coadministración con IMAO.",
+ importante:"Al tener la vida media más corta del grupo, es el fármaco que MÁS se asocia a Síndrome de Discontinuación severo tras la suspensión abrupta.",
+ clave:"Paciente que suspende el fármaco y llega a urgencias con náuseas, mareos, pesadillas y 'sensación de descargas eléctricas en la cabeza' → síndrome de discontinuación por Paroxetina."},
+{id:"sertralina",grupo:"ISRS",nombre:"Sertralina",
+ queEs:"ISRS de amplio uso clínico, altamente seguro y versátil.",
+ funcion:"Bloqueo selectivo de SERT. Débil inhibición de la recaptura de dopamina (DAT) y afinidad por receptores sigma 1.",
+ indica:"Depresión mayor, trastorno de pánico, estrés postraumático, TOC y depresión en embarazo/posparto.",
+ contra:"Uso conjunto con IMAO.",
+ importante:"Fármaco de alta seguridad cardiovascular, ideal en pacientes con infarto miocárdico reciente o embarazadas.",
+ clave:"En una paciente embarazada con depresión moderada, la Sertralina es la primera opción terapéutica indicada. Gastrointestinales (diarrea/náuseas) al inicio."},
+{id:"citalopram",grupo:"ISRS",nombre:"Citalopram",
+ queEs:"Antidepresivo ISRS compuesto por una mezcla racémica de enantiómeros (R y S).",
+ funcion:"Bloqueo selectivo del transportador SERT.",
+ indica:"Depresión mayor y trastornos de ansiedad.",
+ contra:"Pacientes con síndrome de QT largo congénito o uso concomitante de otros fármacos que prolonguen el QTc.",
+ importante:"Produce de forma dosis-dependiente una prolongación del intervalo QTc, por lo que requiere precaución en adultos mayores o cardiópatas.",
+ clave:"Vigilancia electrocardiográfica por riesgo de arritmias cardíacas a dosis elevadas."},
+{id:"escitalopram",grupo:"ISRS",nombre:"Escitalopram",
+ queEs:"Enantiómero puro (S-citalopram) del citalopram, de alta pureza farmacológica.",
+ funcion:"Inhibición altamente selectiva y potente de SERT sin interactuar significativamente con receptores antihistamínicos o muscarínicos.",
+ indica:"Trastornos depresivos y todos los trastornos de ansiedad (TAG, pánico, fobia social).",
+ contra:"Coadministración con IMAO e intervalo QTc prolongado.",
+ importante:"Al no tener efecto antihistamínico ni interacciones hepáticas severas (sin inhibición del CYP450 relevante), tiene el perfil de tolerancia más limpio y menos efectos adversos que el citalopram racémico.",
+ clave:"Fármaco ideal cuando se busca eficacia ansiolítica/antidepresiva rápida con baja tasa de interacciones medicamentosas."},
+
+{id:"venlafaxina",grupo:"DUAL",nombre:"Venlafaxina",
+ queEs:"Antidepresivo dual de primera línea.",
+ funcion:"Inhibe la recaptura de serotonina a dosis bajas (<150 mg/día), de noradrenalina a dosis medias-altas (≥150 mg/día) y de dopamina a dosis muy altas (>300 mg/día).",
+ indica:"Trastorno depresivo mayor, trastorno de ansiedad generalizada, trastorno de pánico y fobia social.",
+ contra:"Hipertensión arterial no controlada y uso concomitante con IMAO.",
+ importante:"Debido a su vida media corta, presenta un ALTO riesgo de síndrome de discontinuación si se omite una dosis o se suspende abruptamente.",
+ clave:"Paciente que inicia Venlafaxina a dosis altas puede presentar elevación de presión arterial (efecto noradrenérgico) e insomnio."},
+{id:"desvenlafaxina",grupo:"DUAL",nombre:"Desvenlafaxina",
+ queEs:"Metabolito activo de la venlafaxina.",
+ funcion:"Inhibición dual de SERT y NET activa y balanceada desde las dosis iniciales (50 mg).",
+ indica:"Trastorno depresivo mayor.",
+ contra:"Uso conjunto con IMAO.",
+ importante:"No requiere metabolización por la enzima hepática CYP2D6, lo que reduce drásticamente las interacciones farmacológicas y la variabilidad interindividual.",
+ clave:"Opción preferida en pacientes polimedicados donde la venlafaxina causaba variabilidad o interacciones."},
+{id:"duloxetina",grupo:"DUAL",nombre:"Duloxetina",
+ queEs:"Antidepresivo dual con potente acción noradrenérgica y serotoninérgica balanceada.",
+ funcion:"Inhibición de SERT y NET sin afinidad por receptores muscarínicos, histaminérgicos o alfa-1.",
+ indica:"Depresión mayor, trastornos de ansiedad y cuadros de dolor somático crónico (fibromialgia, neuropatía diabética).",
+ contra:"Patología o insuficiencia hepática conocida y consumo crónico de alcohol.",
+ importante:"Es el fármaco de elección en la clase cuando la depresión o la ansiedad cursan con síntomas somáticos de dolor crónico o fibromialgia.",
+ clave:"Paciente deprimido que además refiere dolores osteomusculares difusos o fibromialgia → Duloxetina."},
+{id:"milnacipran",grupo:"DUAL",nombre:"Milnacipran",
+ queEs:"Antidepresivo dual con mayor selectividad noradrenérgica que serotoninérgica.",
+ funcion:"Bloqueo de NET superior al bloqueo de SERT (a diferencia de venlafaxina o duloxetina).",
+ indica:"Fibromialgia (dolor y fatiga cognitiva) y depresión mayor.",
+ contra:"Coadministración con IMAO e insuficiencia renal severa.",
+ importante:"Produce un perfil más energizante y activador, pudiendo generar mayor retención urinaria y diaforesis por su fuerte tono noradrenérgico.",
+ clave:"Vigilancia en pacientes con síntomas prostáticos o retención urinaria."},
+
+{id:"bupropion",grupo:"IRDN",nombre:"Bupropión",
+ queEs:"Antidepresivo de mecanismo dopaminérgico y noradrenérgico, sin acción sobre la serotonina.",
+ funcion:"Bloqueo de los transportadores DAT y NET, aumentando dopamina y noradrenalina.",
+ indica:"Depresión mayor, sustitución/traslape cuando hay disfunción sexual por ISRS, y tratamiento del tabaquismo (cesación tabáquica).",
+ contra:"Trastornos de la conducta alimentaria (Anorexia/Bulimia), epilepsia o antecedentes de TEC, y uso de IMAO.",
+ importante:"NO produce disfunción sexual ni aumento de peso (al no tocar la serotonina). Disminuye el umbral convulsivo.",
+ clave:"Pregunta clásica: ¿qué antidepresivo NO genera disfunción sexual? Bupropión. ¿Contraindicado? En Anorexia/Bulimia por riesgo de convulsiones por desequilibrios hidroelectrolíticos."},
+
+{id:"mirtazapina",grupo:"NaSSA",nombre:"Mirtazapina",
+ queEs:"Antidepresivo noradrenérgico y serotoninérgico específico (NaSSA).",
+ funcion:"Antagonista de autorreceptores y heterorreceptores alfa-2 adrenérgicos (↑ liberación de NA y 5-HT) y antagonista de receptores 5HT2A, 5HT2C, 5HT3 y H1 de histamina.",
+ indica:"Depresión mayor asociada a insomnio severo y baja de peso significativa (baja del apetito).",
+ contra:"Uso concomitante con IMAO.",
+ importante:"Produce marcado efecto sedante e hipnótico (administración nocturna) y aumento significativo de peso y apetito. NO produce disfunción sexual ni náuseas (por bloqueo 5HT3).",
+ clave:"Paciente anciano o deprimido con insomnio global y baja de peso extrema → Mirtazapina."},
+
+{id:"haloperidol",grupo:"TIPICO",nombre:"Haloperidol",
+ queEs:"Antipsicótico típico incisivo de alta potencia.",
+ funcion:"Antagonismo potente e irrestricto de receptores dopaminérgicos D2 en la vía mesolímbica, pero también en la nigroestriada y tuberoinfundibular.",
+ indica:"Crisis psicóticas agudas, agitación psicomotora, esquizofrenia y delirium.",
+ contra:"Enfermedad de Parkinson, depresión severa del SNC y coma.",
+ importante:"Elevadísimo riesgo de Síntomas Extrapiramidales (SEP: distonía aguda, acatisia, parkinsonismo y disquinesia tardía) e hiperprolactinemia.",
+ clave:"Contracción dolorosa de cuello/ojos tras iniciar el fármaco → distonía aguda (tratar con anticolinérgicos). Sensación desesperante de no poder parar de moverse → acatisia."},
+{id:"clorpromazina",grupo:"TIPICO",nombre:"Clorpromazina",
+ queEs:"Antipsicótico típico de baja potencia y efecto sedante.",
+ funcion:"Antagonismo D2 con fuerte bloqueo asociado de receptores H1, M1 y alfa-1 adrenérgicos.",
+ indica:"Psicosis con agitación, hipnótico/sedante e indicación antiemética a dosis bajas (25-50 mg).",
+ contra:"Depresión del SNC y riesgo de colapso cardiovascular por hipotensión.",
+ importante:"Produce marcada sedación, hipotensión ortostática e hiperprolactinemia, pero menor incidencia de SEP directo que el Haloperidol.",
+ clave:"Observar hipotensión ortostática grave y marcada somnolencia."},
+{id:"flufenazina",grupo:"TIPICO",nombre:"Flufenazina",
+ queEs:"Antipsicótico típico de alta potencia.",
+ funcion:"Bloqueo potente D2.",
+ indica:"Esquizofrenia y psicosis crónica. Comercializado como preparado 'depósito' (enantato/decanoato).",
+ contra:"Parkinsonismo y depresión central.",
+ importante:"La forma de depósito se administra intramuscular cada 2 a 4 semanas, garantizando la adherencia.",
+ clave:"Fármaco utilizado en pacientes con nula adherencia oral que requieren tratamiento continuo."},
+{id:"zuclopentixol",grupo:"TIPICO",nombre:"Zuclopentixol",
+ queEs:"Antipsicótico típico del grupo de los tioxantenos.",
+ funcion:"Bloqueo de receptores D1 y D2.",
+ indica:"Psicosis agudas, agitación psicomotora y cuadros agresivos en esquizofrenia.",
+ contra:"Intoxicación alcohólica o barbitúrica aguda.",
+ importante:"Disponible en presentaciones acufase (acción rápida para agitación de 2-3 días) y depósito.",
+ clave:"Vigilar sedación e intensa rigidez extrapiramidal."},
+{id:"flupentixol",grupo:"TIPICO",nombre:"Flupentixol",
+ queEs:"Antipsicótico típico de la familia de los tioxantenos.",
+ funcion:"Bloqueo dopaminérgico D2/D1.",
+ indica:"Esquizofrenia y psicosis crónicas.",
+ contra:"Coma o colapso circulatorio.",
+ importante:"Presenta perfil similar a la flufenazina con riesgo elevado de SEP.",
+ clave:"Monitorizar signos de acatisia y distonías."},
+
+{id:"risperidona",grupo:"ATIPICO",nombre:"Risperidona",
+ queEs:"Antipsicótico atípico de alta potencia.",
+ funcion:"Antagonismo dual de receptores 5HT2A y D2. El bloqueo 5HT2A libera dopamina en la vía nigroestriada reduciendo los SEP.",
+ indica:"Esquizofrenia, manía aguda en Trastorno Bipolar, agitación y agresividad.",
+ contra:"Hipersensibilidad al fármaco.",
+ importante:"Es 'el más típico de los atípicos'. A dosis elevadas (>6 mg/día) pierde su atipicidad y produce ALTOS niveles de SEP e hiperprolactinemia (galactorrea/amenorrea).",
+ clave:"Si se aumenta la dosis a 8 mg y la paciente presenta temblor y galactorrea → efecto dosis-dependiente de Risperidona (>6 mg)."},
+{id:"quetiapina",grupo:"ATIPICO",nombre:"Quetiapina",
+ queEs:"Antipsicótico atípico de baja potencia con perfil multimodal según la dosis.",
+ funcion:"Antagonismo 5HT2A/D2, con rápida disociación del receptor D2 y fuerte bloqueo H1.",
+ indica:"Psicosis (600-800 mg/día), Depresión Bipolar (300 mg/día) e Insomnio/Sedación (25-50 mg/día).",
+ contra:"Síndrome metabólico severo no controlado.",
+ importante:"Mínimo o nulo riesgo de SEP e hiperprolactinemia. Produce importante sedación y aumento de peso/riesgo metabólico ++.",
+ clave:"Útil en Parkinson o enfermos con demencia que hacen psicosis (por no inducir SEP) y en Depresión Bipolar."},
+{id:"aripiprazol",grupo:"ATIPICO",nombre:"Aripiprazol",
+ queEs:"Antipsicótico atípico de tercera generación (modulador dopaminérgico).",
+ funcion:"Agonista parcial de receptores D2 y 5HT1A, y antagonista 5HT2A. Funciona como 'estabilizador de dopamina'.",
+ indica:"Esquizofrenia, manía bipolar y potenciador en Depresión Mayor resistente.",
+ contra:"Hipersensibilidad.",
+ importante:"Prácticamente NO produce sedación, NO aumenta de peso (riesgo metabólico 0/+) y NO eleva prolactina.",
+ clave:"Su efecto adverso más característico en la clase es la acatisia (hasta 25%)."},
+{id:"olanzapina",grupo:"ATIPICO",nombre:"Olanzapina",
+ queEs:"Antipsicótico atípico de potencia media y fuerte perfil sedante.",
+ funcion:"Antagonismo D2, 5HT2A, H1, M1 y alfa-1.",
+ indica:"Esquizofrenia, manía bipolar y agitación psicomotora.",
+ contra:"Diabetes mellitus descompensada, dislipidemia grave u obesidad mórbida.",
+ importante:"Presenta el riesgo MÁS ALTO (junto a Clozapina) de síndrome metabólico, aumento masivo de peso (++++), hiperglicemia y dislipidemia.",
+ clave:"Paciente que sube 10 kg en dos meses e incrementa la glicemia tras iniciar antipsicótico → Olanzapina."},
+{id:"clozapina",grupo:"ATIPICO",nombre:"Clozapina",
+ queEs:"Antipsicótico atípico prototípico de baja potencia pero máxima eficacia terapéutica.",
+ funcion:"Antagonismo débil D2, elevado bloqueo D4, 5HT2A, alfa-1, H1 y M1.",
+ indica:"Esquizofrenia resistente a tratamiento (refractaria a al menos 2 antipsicóticos previos) y reducción del riesgo de conducta suicida en esquizofrenia.",
+ contra:"Antecedentes de agranulocitosis, neutropenia, miocarditis o epilepsia no controlada.",
+ importante:"Fármaco antisuicida comprobado. Requiere hemogramas obligatorios periódicos por riesgo de agranulocitosis (0.8%) y neutropenia (3%). Genera intensa sialorrea (hipersalivación nocturna) y estreñimiento severo.",
+ clave:"Esquizofrenia que no responde a risperidona ni olanzapina, o con alto riesgo suicida → Clozapina. Si presenta fiebre o dolor de garganta, solicitar hemograma urgente."},
+
+{id:"alprazolam",grupo:"BZD",nombre:"Alprazolam",
+ queEs:"Benzodiacepina de alta potencia y vida media intermedia (12-15 horas).",
+ funcion:"Modulador alostérico positivo del receptor GABA-A (aumenta la frecuencia de apertura del canal de cloro, produciendo hiperpolarización e inhibición neuronal).",
+ indica:"Trastorno de pánico, crisis de angustia y ansiedad severa a corto plazo.",
+ contra:"Miastenia gravis, insuficiencia respiratoria severa, apnea del sueño y consumo concomitante de alcohol u opioides.",
+ importante:"Elevadísimo potencial adictivo, desarrollo rápido de tolerancia y dependencia, con riesgo de rebote de ansiedad intenso.",
+ clave:"NO es tratamiento crónico de elección para trastornos de ansiedad (ese rol es de los ISRS)."},
+{id:"clonazepam",grupo:"BZD",nombre:"Clonazepam",
+ queEs:"Benzodiacepina de alta potencia y vida media intermedia-larga (18-50 horas).",
+ funcion:"Modulación alostérica positiva del receptor GABA-A.",
+ indica:"Trastornos de ansiedad, ausencias epilépticas, mioclonías y agitación psicomotora.",
+ contra:"Insuficiencia respiratoria, glaucoma de ángulo cerrado y abuso de sustancias.",
+ importante:"Muy utilizado clínicamente pero causa somnolencia, torpeza motora, ataxia y deterioro de memoria/amnesia anterógrada a largo plazo.",
+ clave:"En adultos mayores aumenta drásticamente el riesgo de caídas y fractura de cadera. Su uso crónico se asocia a riesgo de demencia."},
+{id:"lorazepam",grupo:"BZD",nombre:"Lorazepam",
+ queEs:"Benzodiacepina de alta potencia y vida media intermedia (10-20 horas).",
+ funcion:"Potenciación de la acción inhibitoria del GABA sobre el receptor GABA-A.",
+ indica:"Cuadros de ansiedad, catatonía, agitación psicomotora y síndromes de abstinencia alcohólica.",
+ contra:"Insuficiencia respiratoria grave.",
+ importante:"NO sufre metabolización hepática de primer paso por el citocromo CYP450 (se metaboliza por glucuronidación directa), siendo la benzodiacepina más segura en pacientes con daño hepático o consumo de alcohol.",
+ clave:"Si un paciente tiene cirrosis, hepatitis o daño hepático por alcohol y requiere una benzodiacepina → Lorazepam."},
+{id:"diazepam",grupo:"BZD",nombre:"Diazepam",
+ queEs:"Benzodiacepina de potencia media y vida media muy larga (20-80 horas).",
+ funcion:"Modulador alostérico GABA-A con marcados efectos ansiolíticos, sedantes, miorrelajantes y anticonvulsivantes.",
+ indica:"Status epiléptico (convulsiones), espasmos musculares, desintoxicación/abstinencia alcohólica y traslape de benzodiacepinas.",
+ contra:"Insuficiencia respiratoria, miastenia gravis.",
+ importante:"Por su vida media tan larga genera acumulación de metabolitos activos (desmetildiazepam).",
+ clave:"Útil en urgencia para frenar convulsiones o en el manejo de la abstinencia alcohólica severa."},
+{id:"clotiazepam",grupo:"BZD",nombre:"Clotiazepam",
+ queEs:"Benzodiacepina (tienotriazolodiazepina) de potencia media-baja y vida media corta (4-6 horas).",
+ funcion:"Modulación positiva de GABA-A.",
+ indica:"Ansiedad diurna y alivio rápido de crisis de pánico puntuales.",
+ contra:"Miastenia gravis y apnea del sueño.",
+ importante:"Presenta menor efecto sedante y menor miorrelajación, permitiendo su uso durante el día.",
+ clave:"Paciente que requiere un ansiolítico puntual para el día sin quedar marcadamente sedado."},
+
+{id:"flumazenil",grupo:"ANTID",nombre:"Flumazenil",
+ queEs:"Antagonista competitivo específico del sitio de unión de las benzodiacepinas en el receptor GABA-A.",
+ funcion:"Revierte rápida y completamente los efectos centrales (sedación, depresión respiratoria) de las benzodiacepinas.",
+ indica:"Intoxicación aguda o sobredosis por benzodiacepinas y reversión de la sedación anestésica.",
+ contra:"Pacientes con epilepsia en tratamiento crónico con benzodiacepinas o sobredosis mixta con antidepresivos tricíclicos (puede desencadenar convulsiones masivas).",
+ importante:"Actúa a los 2 minutos de su administración intravenosa devolviendo la lucidez al paciente.",
+ clave:"Paciente soporoso en urgencias por ingesta masiva de Clonazepam → Administrar Flumazenil."},
+
+{id:"litio",grupo:"EST",nombre:"Litio",
+ queEs:"El estabilizador del ánimo prototípico y catión inorgánico de elección en el Trastorno Bipolar.",
+ funcion:"Modula neurotransmisores (dopamina, glutamato y GABA), inhibe segundos mensajeros (inositol monofosfatasa) y la enzima GSK-3, promoviendo neuroprotección y plasticidad.",
+ indica:"Trastorno Afectivo Bipolar (fase maníaca, depresiva y profilaxis de mantenimiento) y potenciador en depresión unipolar resistente.",
+ contra:"Insuficiencia renal grave, deshidratación, enfermedad de Brugada y embarazo (teratogénico: anomalía de Ebstein en válvula tricúspide).",
+ importante:"Margen terapéutico muy estrecho (litemia 0.6-1.2 mEq/L). Es uno de los únicos dos fármacos con eficacia demostrada para reducir el riesgo de suicidio.",
+ clave:"Bipolar bien controlado con temblor fino, poliuria/polidipsia o hipotiroidismo → efectos secundarios crónicos del Litio. Solicitar litemia, función renal (creatinina) y TSH."},
+{id:"valproico",grupo:"EST",nombre:"Ácido Valproico (Valproato)",
+ queEs:"Anticonvulsivante con potente acción estabilizadora del ánimo.",
+ funcion:"Bloquea canales de sodio dependientes de voltaje, aumenta los niveles de GABA (inhibiendo la GABA-transaminasa) y reduce la transmisión glutamatérgica.",
+ indica:"Trastorno Afectivo Bipolar (especialmente episodios mixtos o cicladores rápidos), agresividad/irritabilidad y epilepsia.",
+ contra:"Embarazo (alto riesgo de defectos del tubo neural/espina bífida), mujeres en edad fértil sin anticoncepción segura y hepatopatías/daño hepático crónico.",
+ importante:"Requiere monitorización de niveles plasmáticos (valproemia), hemograma y pruebas hepáticas. Produce aumento de peso, temblor y alopecia.",
+ clave:"Contraindicado absolutamente en mujeres jóvenes que buscan embarazo por teratogenicidad grave."},
+{id:"lamotrigina",grupo:"EST",nombre:"Lamotrigina",
+ queEs:"Anticonvulsivante y estabilizador del ánimo con perfil predominantemente antidepresivo.",
+ funcion:"Bloquea canales de sodio dependientes de voltaje y canales de calcio, inhibiendo la liberación presináptica de aminoácidos excitatorios (glutamato y aspartato).",
+ indica:"Prevención de episodios depresivos en Trastorno Bipolar (fase depresiva del TAB).",
+ contra:"Hipersensibilidad. Aparición de cualquier rash cutáneo sospechoso.",
+ importante:"Requiere una titulación de dosis extremadamente lenta y gradual (semanal) para evitar el riesgo de reacciones dermatológicas graves y potencialmente mortales como el Síndrome de Stevens-Johnson.",
+ clave:"Bipolar que inicia el fármaco y a las dos semanas presenta rash cutáneo/erupción con descamación → Suspender inmediatamente Lamotrigina."},
+
+{id:"zopiclona",grupo:"HIPN",nombre:"Zopiclona",
+ queEs:"Hipnótico no benzodiacepínico del grupo de las ciclopirrolonas.",
+ funcion:"Agonista selectivo del complejo receptor GABA-A (subunidad alfa-1).",
+ indica:"Insomnio de conciliación y mantenimiento a corto plazo (2 a 4 semanas).",
+ contra:"Insuficiencia respiratoria severa y uso prolongado indeseado.",
+ importante:"Produce sabor metálico o amargo en la boca al despertar, somnolencia diurna y amnesia anterógrada.",
+ clave:"Paciente que consulta por sabor amargo matutino persistente tras tomar pastilla para dormir → Zopiclona."},
+{id:"eszopiclona",grupo:"HIPN",nombre:"Eszopiclona",
+ queEs:"Enantiómero activo (S-enantiómero) de la zopiclona.",
+ funcion:"Modulación del receptor GABA-A.",
+ indica:"Trastornos del insomnio.",
+ contra:"Mismas que zopiclona.",
+ importante:"Presenta mejor tolerancia y menor severidad del sabor metálico en comparación con la zopiclona racémica.",
+ clave:"Alternativa con mejor perfil en insomnio de conciliación."},
+{id:"zolpidem",grupo:"HIPN",nombre:"Zolpidem",
+ queEs:"Hipnótico Z de la familia de las imidazopiridinas.",
+ funcion:"Agonista altamente selectivo de la subunidad alfa-1 del receptor GABA-A (efecto sedante puro).",
+ indica:"Insomnio de conciliación de inicio rápido.",
+ contra:"Apnea del sueño e insuficiencia hepática.",
+ importante:"Sin efecto miorrelajante ni anticonvulsivante significativo. Puede inducir conductas complejas del sueño con amnesia (sonambulismo, comer dormido).",
+ clave:"Ideal para conciliar el sueño rápidamente pero debe usarse por períodos breves."},
+
+{id:"metilfenidato",grupo:"ESTIM",nombre:"Metilfenidato",
+ queEs:"Estimulante del Sistema Nervioso Central.",
+ funcion:"Bloquea los transportadores de noradrenalina (NET) y dopamina (DAT), aumentando su concentración en la corteza prefrontal.",
+ indica:"Trastorno por Déficit de Atención e Hiperactividad (TDAH) en niños y adultos, y narcolepsia.",
+ contra:"Psicosis o manía activa, arritmias cardíacas graves, hipertensión no controlada y enfermedad coronaria.",
+ importante:"Aumenta la concentración y reduce el 'ruido ambiental'. Puede producir anorexia/disminución del apetito, insomnio, dolor abdominal y taquicardia.",
+ clave:"Niño con TDAH en tratamiento que baja de peso y tiene dificultades para quedarse dormido → efectos secundarios típicos del Metilfenidato."},
+{id:"lisdexanfetamina",grupo:"ESTIM",nombre:"Lisdexanfetamina",
+ queEs:"Profármaco estimulante anfetamínico de larga duración.",
+ funcion:"Liberación enzimática de d-anfetamina que estimula la liberación y bloquea la recaptura de dopamina y noradrenalina.",
+ indica:"TDAH e hiperactividad, y Trastorno por Atracones moderado a severo en adultos.",
+ contra:"Cardiopatías, hipertensión, glaucoma y estados de agitación o psicosis.",
+ importante:"Al ser un profármaco requiere escisión enzimática en los glóbulos rojos, lo que le otorga un perfil de acción suave, prolongado y menor riesgo de abuso.",
+ clave:"Opción de larga cobertura diurna en TDAH o en Trastorno por Atracones."},
+
+{id:"tec",grupo:"NEURO",nombre:"Terapia Electroconvulsiva (TEC)",
+ queEs:"Intervención neurobiológica mediante la aplicación de una corriente eléctrica controlada en el cerebro bajo anestesia general para inducir una crisis convulsiva terapéutica breve.",
+ funcion:"Induce neuroplasticidad rápida, angiogénesis y cambios masivos en la cascada de neurotransmisores y neurotrofinas.",
+ indica:"Depresión mayor severa con riesgo suicida inminente, catatonía, manía aguda refractaria y esquizofrenia/psicosis resistente.",
+ contra:"Hipertensión endocraneana o masa ocupante de espacio.",
+ importante:"Es la terapia de mayor rapidez y eficacia en situaciones de urgencia vital (riesgo suicida severo o catatonía).",
+ clave:"Paciente deprimida grave con rechazo alimentario completo, inmovilidad (catatonía) o ideación suicida inminente que no responde a psicofármacos → TEC."},
+{id:"emt",grupo:"NEURO",nombre:"Estimulación Magnética Transcraneal (EMT)",
+ queEs:"Técnica de neuromodulación no invasiva que aplica campos magnéticos pulsados sobre la corteza prefrontal.",
+ funcion:"Estimula áreas corticales hipoactivas (corteza prefrontal dorsolateral) modificando la excitabilidad neuronal.",
+ indica:"Depresión mayor unipolar resistente a medicamentos.",
+ contra:"Presencia de implantes metálicos intracraneales o marcapasos.",
+ importante:"No requiere anestesia ni causa convulsiones sistémicas ni amnesia.",
+ clave:"Alternativa en depresión resistente cuando el paciente no tolera fármacos o rechaza la TEC."}
+];
+
+/* ============================================================
+   DATA_TABLA — Tabla comparativa completa (26 filas)
+   ============================================================ */
+const DATA_TABLA = [
+{tipo:"ATC",farmaco:"Amitriptilina",mec:"Bloqueo SERT/NET + antagonismo M1, H1, alfa-1",ind:"Depresión, dolor crónico, migraña",riesgo:"Prolongación QTc, IMAO, glaucoma",vig:"Estreñimiento, sedación, caídas en ancianos"},
+{tipo:"ATC",farmaco:"Clomipramina",mec:"Bloqueo SERT potente + M1, H1",ind:"TOC y depresión",riesgo:"QTc prolongado, IMAO",vig:"Convulsiones, síntomas anticolinérgicos"},
+{tipo:"ATC",farmaco:"Imipramina",mec:"Bloqueo SERT/NET + anticolinérgico",ind:"Enuresis nocturna en niños",riesgo:"QTc prolongado, IMAO",vig:"Arritmias y retención urinaria"},
+{tipo:"ISRS",farmaco:"Fluoxetina",mec:"Bloqueo SERT + antagonista 5HT2C",ind:"Depresión (adolescentes), TOC, Bulimia",riesgo:"Uso con IMAO o pimozida",vig:"Activación inicial, insomnio, baja de peso"},
+{tipo:"ISRS",farmaco:"Paroxetina",mec:"Bloqueo SERT (VM corta)",ind:"Trastornos de ansiedad y depresión",riesgo:"Embarazo (malformaciones cardíacas)",vig:"Síndrome de discontinuación severo"},
+{tipo:"ISRS",farmaco:"Sertralina",mec:"Bloqueo SERT + débil DAT",ind:"Depresión, pánico, embarazo/posparto",riesgo:"Uso con IMAO",vig:"Náuseas y diarrea al inicio"},
+{tipo:"ISRS",farmaco:"Escitalopram",mec:"Bloqueo SERT puro",ind:"Ansiedad (TAG, Pánico) y Depresión",riesgo:"QTc prolongado, IMAO",vig:"Perfil limpio; vigilar QTc a dosis altas"},
+{tipo:"ISRSN",farmaco:"Venlafaxina",mec:"Bloqueo SERT/NET (dosis-dependiente)",ind:"Depresión y trastornos de ansiedad",riesgo:"Hipertensión no controlada, IMAO",vig:"Elevación de presión arterial, discontinuación"},
+{tipo:"ISRSN",farmaco:"Duloxetina",mec:"Bloqueo SERT/NET balanceado",ind:"Depresión, ansiedad, dolor/fibromialgia",riesgo:"Daño/insuficiencia hepática, alcohol",vig:"Función hepática, náuseas"},
+{tipo:"IRDN",farmaco:"Bupropión",mec:"Bloqueo DAT y NET (sin serotonina)",ind:"Depresión, cesación tabáquica",riesgo:"TCA (Anorexia/Bulimia), epilepsia",vig:"NO da disfunción sexual; convulsiones"},
+{tipo:"NaSSA",farmaco:"Mirtazapina",mec:"Antagonista alfa-2, 5HT2A/C, 5HT3, H1",ind:"Depresión con insomnio y baja de peso",riesgo:"Uso con IMAO",vig:"Sedación marcada y aumento de peso"},
+{tipo:"Típico",farmaco:"Haloperidol",mec:"Antagonista D2 potente",ind:"Psicosis aguda, agitación, delirium",riesgo:"Parkinson, coma",vig:"SEP (distonía, acatisia), hiperprolactinemia"},
+{tipo:"Atípico",farmaco:"Risperidona",mec:"Antagonista 5HT2A y D2",ind:"Psicosis, manía bipolar",riesgo:"Hipersensibilidad",vig:"SEP a dosis >6 mg/día, galactorrea"},
+{tipo:"Atípico",farmaco:"Quetiapina",mec:"Antagonista 5HT2A/D2 + H1",ind:"Psicosis, depresión bipolar, insomnio",riesgo:"Síndrome metabólico no controlado",vig:"Sedación, aumento de peso, sin SEP"},
+{tipo:"Atípico",farmaco:"Aripiprazol",mec:"Agonista parcial D2 / 5HT1A",ind:"Psicosis, manía, potenciador depresivo",riesgo:"Hipersensibilidad",vig:"Acatisia (25%), peso neutro"},
+{tipo:"Atípico",farmaco:"Olanzapina",mec:"Antagonismo D2, 5HT2A, H1, M1",ind:"Psicosis, manía agudizada",riesgo:"Diabetes/Dislipidemia severa",vig:"Riesgo metabólico ++++ / Peso ++++"},
+{tipo:"Atípico",farmaco:"Clozapina",mec:"Antagonista D4, 5HT2A, débil D2",ind:"Esquizofrenia resistente, antisuicida",riesgo:"Agranulocitosis previa, neutropenia",vig:"Agranulocitosis (hemogramas), sialorrea"},
+{tipo:"BZD",farmaco:"Clonazepam",mec:"Modulador alostérico GABA-A",ind:"Ansiedad, convulsiones, agitación",riesgo:"Insuficiencia respiratoria, apnea",vig:"Ataxia, amnesia, caídas en ancianos"},
+{tipo:"BZD",farmaco:"Lorazepam",mec:"Modulador alostérico GABA-A",ind:"Ansiedad, catatonía, abstinencia OH",riesgo:"Insuficiencia respiratoria",vig:"Seguro en daño hepático (sin 1er paso)"},
+{tipo:"Antídoto",farmaco:"Flumazenil",mec:"Antagonista competitivo GABA-A",ind:"Intoxicación/sobredosis por BZD",riesgo:"Uso crónico BZD / Sobredosis ATC",vig:"Revierte sedación a los 2 minutos"},
+{tipo:"Estabiliz.",farmaco:"Litio",mec:"Modulador de señalización / GSK-3",ind:"Trastorno Bipolar, Antisuicida",riesgo:"Insuficiencia renal, embarazo",vig:"Litemia (0.6-1.2), TSH, función renal"},
+{tipo:"Estabiliz.",farmaco:"Ácido Valproico",mec:"Bloqueante Na+, potencia GABA",ind:"TAB, agresividad, epilepsia",riesgo:"Embarazo / Mujeres fértiles",vig:"Teratogénesis, valproemia, peso"},
+{tipo:"Estabiliz.",farmaco:"Lamotrigina",mec:"Bloqueante Na+/Ca2+ (baja glutamato)",ind:"Prevención depresión bipolar",riesgo:"Rash cutáneo / Hipersensibilidad",vig:"Síndrome de Stevens-Johnson (titular)"},
+{tipo:"Hipnótico",farmaco:"Zopiclona",mec:"Agonista GABA-A (alfa-1)",ind:"Insomnio a corto plazo",riesgo:"Insuficiencia respiratoria",vig:"Sabor metálico en la boca"},
+{tipo:"Estimul.",farmaco:"Metilfenidato",mec:"Bloqueante DAT y NET",ind:"TDAH y narcolepsia",riesgo:"Psicosis, hipertensión, arritmias",vig:"Insomnio, anorexia, taquicardia"},
+{tipo:"Terapia",farmaco:"TEC",mec:"Inducción de convulsión eléctrica",ind:"Depresión grave con riesgo suicida / Catatonía",riesgo:"Masa intracraneal / HTA endocraneana",vig:"Eficacia de urgencia vital"}
+];
+
+/* ============================================================
+   DATA_CLAVES
+   ============================================================ */
+const DATA_CLAVES = {
+  perfiles: [
+    {p:"Depresión + Dolor Crónico / Fibromialgia", f:"Duloxetina (o Milnacipran)", why:"Dual SERT/NET con modulación del dolor."},
+    {p:"Depresión + Insomnio severo + Caquexia/Baja de peso", f:"Mirtazapina", why:"Sedante, ↑ apetito/peso, sin disfunción sexual."},
+    {p:"Depresión + Temor a disfunción sexual / Deseo de dejar de fumar", f:"Bupropión", why:"Sin acción serotoninérgica; útil en cesación tabáquica."},
+    {p:"Paciente Embarazada con Depresión", f:"Sertralina", why:"Evitar Paroxetina y Valproato. Alta seguridad cardiovascular."},
+    {p:"Daño Hepático / Hepatopatía / Alcohol que requiere BZD", f:"Lorazepam", why:"Sin metabolización hepática de primer paso."},
+    {p:"Esquizofrenia Refractaria o Alto Riesgo Suicida", f:"Clozapina", why:"Mayor eficacia y efecto antisuicida; exigir hemogramas."},
+    {p:"Riesgo suicida inminente o Catatonía que no tolera espera de latencia", f:"TEC (o Litio)", why:"Mayor rapidez de acción."}
+  ],
+  alertas: [
+    {s:"Contracción dolorosa de cuello (tortícolis) u ojos (crisis oculógiras) en las primeras horas tras iniciar Haloperidol.", d:"Distonía aguda. Tratar con anticolinérgicos."},
+    {s:"Inquietud motora subjetiva desesperante con imposibilidad de estar quieto (Aripiprazol o Haloperidol).", d:"Acatisia."},
+    {s:"Náuseas, mareos, pesadillas y 'descargas eléctricas' 24-72 h tras suspender Paroxetina o Venlafaxina.", d:"Síndrome de discontinuación."},
+    {s:"Clonus, hiperreflexia, hipertermia y agitación por combinar ISRS con IMAO o Tramadol.", d:"Síndrome serotoninérgico."},
+    {s:"Rash o mancha cutánea tras iniciar Lamotrigina.", d:"Síndrome de Stevens-Johnson. Suspender."}
+  ],
+  errores: [
+    {e:"Jamás prescribir Bupropión a un paciente con Anorexia o Bulimia.", d:"Provoca convulsiones por alteraciones hidroelectrolíticas."},
+    {e:"No indicar Benzodiacepinas como tratamiento de elección crónico para trastornos de ansiedad.", d:"Los indicados son los ISRS; las BZD son sintomáticas a corto plazo."},
+    {e:"No confundir el antídoto de BZD.", d:"El antídoto de benzodiacepinas es el Flumazenil, no la Naloxona."}
+  ],
+  pasos: [
+    {n:"Paso 1", t:"Nombrar el fármaco o grupo farmacológico exacto."},
+    {n:"Paso 2", t:"Explicar su mecanismo de acción específico en el neurotransmisor/receptor (ej. 'Inhibe SERT y NET', 'Modulador alostérico de GABA-A')."},
+    {n:"Paso 3", t:"Justificar la elección vinculando la característica del fármaco con el síntoma del paciente (ej. 'Se elige Duloxetina porque abarca tanto el ánimo deprimido como la modulación del dolor en fibromialgia')."},
+    {n:"Paso 4", t:"Mencionar la latencia farmacológica (2 a 4 semanas) o la medida de seguridad/monitoreo necesaria."}
+  ]
+};
+
+/* ============================================================
+   DATA_CASOS — 56 casos (8 U1, 8 U2, 40 U3)
+   Formato: {id, unidad, grupo, dif, vineta, pregunta, opciones[4], correcta(idx), pasos[4], porQueNo{idx:texto}, trampa, relacionados[]}
+   Las opciones se barajan al renderizar.
+   ============================================================ */
+const DATA_CASOS = [
+// ---------- UNIDAD 1 (8) ----------
+{id:"u1_1",unidad:1,grupo:"U1",dif:1,
+ vineta:"Mujer de 34 años consulta por múltiples quejas somáticas (cefalea, dolor abdominal, fatiga) de 8 meses. Los exámenes son normales. Tiene pensamientos persistentes sobre la gravedad de sus síntomas, ansiedad elevada por la salud y dedica horas diarias a buscar información. Refiere 'bella indiferencia'.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Trastorno de Ansiedad por Enfermedad","Trastorno de Síntomas Somáticos (TSS)","Trastorno de Conversión","Trastorno Facticio"],correcta:1,
+ pasos:["TSS","Criterio A: ≥1 síntoma somático con malestar; Criterio B: pensamientos persistentes, ansiedad elevada y tiempo/energía excesivos; Criterio C: >6 meses.","Múltiples quejas inespecíficas + angustia obsesiva + policonsultas.","Validar la vivencia, evitar exámenes invasivos innecesarios."],
+ porQueNo:{0:"En la Ansiedad por Enfermedad los síntomas somáticos no están presentes o son mínimos; aquí son múltiples.",2:"La Conversión requiere síntomas neurológicos deficitarios incongruentes (parálisis, ceguera), no múltiples quejas inespecíficas.",3:"El Facticio implica falsificación consciente con rol de enfermo; aquí no hay evidencia de falsificación."},
+ trampa:"Confundir TSS con Ansiedad por Enfermedad por la angustia de salud.",relacionados:["TSS"]},
+{id:"u1_2",unidad:1,grupo:"U1",dif:1,
+ vineta:"Hombre de 45 años teme persistentemente padecer cáncer de colon. No tiene síntomas digestivos ni signos físicos. Se realiza colonoscopias repetidas que son normales, pero sigue preocupado.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Trastorno de Síntomas Somáticos","Trastorno de Ansiedad por Enfermedad","Trastorno de Conversión","Factores psicológicos que influyen en otra afección médica"],correcta:1,
+ pasos:["Trastorno de Ansiedad por Enfermedad","Preocupación excesiva y temor persistente a padecer enfermedad grave, sin síntomas somáticos o mínimos.","El dato discriminante es la ausencia de síntomas corporales mayores.","Psicoeducación y evitar pruebas innecesarias; derivar a salud mental."],
+ porQueNo:{0:"El TSS exige síntomas somáticos que causan malestar; aquí no los hay.",2:"La Conversión exige síntomas neurológicos funcionales, no temor a enfermedad.",3:"No hay una patología médica diagnosticada sobre la que influyan factores psicológicos."},
+ trampa:"Asignar TSS por la preocupación de salud, ignorando la ausencia de síntomas.",relacionados:["Ansiedad por Enfermedad"]},
+{id:"u1_3",unidad:1,grupo:"U1",dif:2,
+ vineta:"Mujer de 28 años, tras un conflicto familiar, presenta debilidad en miembros inferiores que le impide caminar. Los estudios neurológicos muestran incompatibilidad neurofisiológica evidente. No hay lesión estructural.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Esclerosis múltiple","Trastorno de Conversión (Síntomas Neurológicos Funcionales)","Trastorno de Síntomas Somáticos","Trastorno Facticio"],correcta:1,
+ pasos:["Trastorno de Conversión","Síntoma motor voluntario (debilidad) con hallazgos de incompatibilidad neurofisiológica.","El dato discriminante es la incongruencia clínica objetivada.","Alianza terapéutica, validar sin confrontación, evitar exámenes invasivos."],
+ porQueNo:{0:"La EM tendría hallazgos estructurales/electrofisiológicos compatibles, no incompatibilidad.",2:"El TSS se define por múltiples síntomas y respuesta psicológica desproporcionada, no por un déficit neurológico incongruente aislado.",3:"No hay evidencia de falsificación consciente con rol de enfermo."},
+ trampa:"Atribuir a enfermedad orgánica sin considerar la incongruencia neurofisiológica.",relacionados:["Conversión"]},
+{id:"u1_4",unidad:1,grupo:"U1",dif:2,
+ vineta:"Hombre de 30 años se presenta en urgencias con síntomas de hipoglucemia severa. Se descubre que se inyectó insulina intencionadamente. No hay incentivo económico ni legal; busca asumir el rol de enfermo.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Simulación","Trastorno Facticio","Trastorno de Síntomas Somáticos","Trastorno de Conversión"],correcta:1,
+ pasos:["Trastorno Facticio","Falsificación consciente e intencionada con objetivo primario de asumir el rol de enfermo, sin incentivos externos evidentes.","La ausencia de ganancia secundaria directa lo diferencia de la simulación.","Abordaje psiquiátrico, alianza, evitar confrontación directa."],
+ porQueNo:{0:"La Simulación requiere ganancia externa clara (económica, legal, laboral); aquí no la hay.",2:"El TSS no implica falsificación consciente.",3:"La Conversión no es una falsificación intencionada."},
+ trampa:"Confundir Facticio con Simulación por la falsificación.",relacionados:["Facticio"]},
+{id:"u1_5",unidad:1,grupo:"U1",dif:2,
+ vineta:"Trabajador de 40 años refiere dolor lumbar incapacitante tras un accidente laboral. Se descubre que exagera los síntomas para obtener una indemnización económica. No hay evidencia de trastorno psiquiátrico subyacente.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Trastorno Facticio","Simulación","Trastorno de Síntomas Somáticos","Trastorno de Conversión"],correcta:1,
+ pasos:["Simulación","Producción intencionada de síntomas con ganancia secundaria directa (económica, legal, laboral).","El dato discriminante es el incentivo externo claro.","Evaluación forense/psiquiátrica según contexto; evitar refuerzo de la ganancia."],
+ porQueNo:{0:"El Facticio busca el rol de enfermo, sin incentivo externo evidente.",2:"El TSS no implica producción intencionada.",3:"La Conversión no es intencionada ni busca ganancia externa."},
+ trampa:"Confundir Simulación con Facticio.",relacionados:["Simulación"]},
+{id:"u1_6",unidad:1,grupo:"U1",dif:2,
+ vineta:"Paciente con artritis reumatoide diagnosticada presenta episodios de dolor desproporcionado y conductas de comprobación médica compulsiva que interfieren con el tratamiento. No hay falsificación.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Trastorno de Síntomas Somáticos","Factores Psicológicos que Influyen en Otras Afecciones Médicas","Trastorno de Ansiedad por Enfermedad","Trastorno Facticio"],correcta:1,
+ pasos:["Factores Psicológicos que Influyen en Otras Afecciones Médicas","Factores psicológicos/conductuales que interfieren negativamente en el curso, tratamiento o evolución de una patología médica diagnosticada.","El dato discriminante es la patología médica diagnosticada + interferencia psicológica.","Abordaje integrado médico-psiquiátrico."],
+ porQueNo:{0:"El TSS se centra en síntomas somáticos con respuesta psicológica desproporcionada; aquí hay una enfermedad médica diagnosticada con factores psicológicos que la agravan.",2:"La Ansiedad por Enfermedad no implica una patología médica diagnosticada de base.",3:"No hay falsificación consciente."},
+ trampa:"No considerar la categoría 'Factores psicológicos que influyen en otras afecciones médicas'.",relacionados:["Factores psicológicos"]},
+{id:"u1_7",unidad:1,grupo:"U1",dif:3,
+ vineta:"Mujer de 50 años con TSS. El clínico le dice: 'No tiene nada, es psicológico'. La paciente se siente invalidada y abandona el tratamiento.",
+ pregunta:"¿Cuál es la actitud correcta según el material?",
+ opciones:["Confirmar que no tiene nada y derivar","Validar la vivencia del paciente sin confrontación directa y evitar exámenes invasivos innecesarios","Solicitar más exámenes de imagen para descartar","Indicar que invente menos los síntomas"],correcta:1,
+ pasos:["Plan de intervención en TSS","Validar la experiencia y establecer alianza terapéutica.","El diagnóstico no invalida el dolor: el sufrimiento es genuino.","Evitar exámenes invasivos innecesarios y repetir la validación."],
+ porQueNo:{0:"Decir 'no tiene nada' invalida la vivencia y rompe la alianza.",2:"Repetir exámenes invasivos innecesarios es iatrogénico.",3:"Confrontar directamente y acusar de inventar es contraproducente."},
+ trampa:"Creer que el diagnóstico de TSS autoriza a desestimar el síntoma.",relacionados:["TSS"]},
+{id:"u1_8",unidad:1,grupo:"U1",dif:2,
+ vineta:"Paciente con TSS en quien se deben especificar características del cuadro.",
+ pregunta:"¿Cuál de los siguientes es un especificador válido del TSS según el material?",
+ opciones:["Con predominio de dolor","Con síntomas psicóticos","Con disociación","Con catatonía"],correcta:0,
+ pasos:["Especificadores de TSS","Con predominio de dolor; persistente; gravedad (leve, moderada, grave).","El material enumera estos especificadores.","Registrar el especificador para orientar el tratamiento."],
+ porQueNo:{1:"No es un especificador del TSS en el material.",2:"No es un especificador del TSS en el material.",3:"No es un especificador del TSS en el material."},
+ trampa:"Inventar especificadores no descritos.",relacionados:["TSS"]},
+
+// ---------- UNIDAD 2 (8) ----------
+{id:"u2_1",unidad:2,grupo:"U2",dif:1,
+ vineta:"Mujer de 19 años, IMC 16, restricción alimentaria severa, miedo intenso a engordar y distorsión de la imagen corporal. Niega atracones o purgas.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Bulimia Nerviosa","Anorexia Nerviosa subtipo restrictivo","Trastorno por Atracones","ARFID"],correcta:1,
+ pasos:["Anorexia Nerviosa restrictiva","Restricción drástica con peso significativamente bajo, miedo a engordar y distorsión corporal.","IMC 16 + miedo + distorsión = AN. Sin atracones/purgas = restrictivo.","Evaluar urgencias médicas (bradicardia, hipotermia, alteraciones hidroelectrolíticas)."],
+ porQueNo:{0:"La BN cursa con atracones y purgas; el peso suele ser normal o límite.",2:"El TA no tiene miedo a engordar ni distorsión corporal ni bajo peso.",3:"El ARFID no tiene miedo a engordar ni distorsión corporal."},
+ trampa:"No valorar el IMC ni el subtipo.",relacionados:["Anorexia"]},
+{id:"u2_2",unidad:2,grupo:"U2",dif:1,
+ vineta:"Mujer de 23 años con peso normal. Presenta atracones seguidos de vómitos autoinducidos y uso de laxantes, con intensa culpa. Signo de Russell positivo.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Anorexia Nerviosa purgativa","Bulimia Nerviosa","Trastorno por Atracones","ARFID"],correcta:1,
+ pasos:["Bulimia Nerviosa","Atracones + conductas compensatorias (purgas) + culpa/vergüenza, con peso normal o límite.","Peso normal + atracones + purgas = BN.","Descartar hipokalemia/alcalosis metabólica; derivar a tratamiento."],
+ porQueNo:{0:"La AN purgativa exige bajo peso significativo; aquí el peso es normal.",2:"El TA no tiene purgas.",3:"El ARFID no tiene atracones ni purgas."},
+ trampa:"Confundir BN con AN purgativa por las purgas.",relacionados:["Bulimia"]},
+{id:"u2_3",unidad:2,grupo:"U2",dif:1,
+ vineta:"Hombre de 35 años con obesidad. Refiere episodios recurrentes de ingesta voraz con pérdida de control y malestar posterior, sin vómitos ni laxantes.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Bulimia Nerviosa","Trastorno por Atracones","Anorexia Nerviosa","ARFID"],correcta:1,
+ pasos:["Trastorno por Atracones","Atracones recurrentes con pérdida de control y malestar, sin conductas compensatorias de purga.","Obesidad + atracones sin purgas = TA.","Abordaje nutricional y psicológico; valorar comorbilidades metabólicas."],
+ porQueNo:{0:"La BN exige purgas compensatorias.",2:"La AN exige bajo peso y miedo a engordar.",3:"El ARFID es restricción, no atracones."},
+ trampa:"Asignar BN por los atracones, ignorando la ausencia de purgas.",relacionados:["Atracones"]},
+{id:"u2_4",unidad:2,grupo:"U2",dif:2,
+ vineta:"Niño de 8 años que rechaza alimentos por aversión a texturas y sabores. No tiene miedo a engordar ni distorsión de la imagen corporal. Pérdida de peso leve.",
+ pregunta:"¿Cuál es el diagnóstico más probable?",
+ opciones:["Anorexia Nerviosa","ARFID","Bulimia Nerviosa","Trastorno por Atracones"],correcta:1,
+ pasos:["ARFID","Restricción de la ingesta sin alteración de la imagen corporal ni miedo a engordar: aversión sensorial.","Aversión sensorial + sin miedo a engordar = ARFID.","Evaluación nutricional y sensorial; abordaje multidisciplinario."],
+ porQueNo:{0:"La AN exige miedo a engordar y distorsión corporal.",2:"La BN exige atracones y purgas.",3:"El TA exige atracones, no restricción."},
+ trampa:"Diagnosticar AN en un niño sin miedo a engordar.",relacionados:["ARFID"]},
+{id:"u2_5",unidad:2,grupo:"U2",dif:2,
+ vineta:"Paciente con bulimia. En la exploración se observan callosidades y lesiones en el dorso de la mano.",
+ pregunta:"¿Qué signo es y a qué se debe?",
+ opciones:["Signo de Russell por roce dental en vómitos autoinducidos","Signo de Babinski por lesión neurológica","Signo de Murphy por colecistitis","Signo de Trousseau por hipocalcemia"],correcta:0,
+ pasos:["Signo de Russell","Callosidades/lesiones en dorso de la mano por roce con los dientes al inducir el vómito.","El dato discriminante es la localización y el contexto de purgas.","Buscar también erosión dental e hipertrofia parotídea."],
+ porQueNo:{1:"El Babinski es neurológico, no cutáneo en el dorso de la mano.",2:"El Murphy es abdominal (colecistitis).",3:"El Trousseau es espasmo carpopedal por hipocalcemia."},
+ trampa:"No reconocer el signo de purgas.",relacionados:["Bulimia","Signo de Russell"]},
+{id:"u2_6",unidad:2,grupo:"U2",dif:2,
+ vineta:"Paciente con vómitos autoinducidos frecuentes. Laboratorio: hipokalemia con alcalosis metabólica.",
+ pregunta:"¿Cuál es la explicación fisiopatológica?",
+ opciones:["Pérdida de ácido clorhídrico por el vómito","Exceso de bicarbonato por ingestión","Insuficiencia renal crónica","Hiperaldosteronismo primario"],correcta:0,
+ pasos:["Hipokalemia con alcalosis metabólica por purgas","Pérdida de ácido clorhídrico gástrico en el vómito.","El dato discriminante es el contexto de vómitos repetidos.","Monitorizar electrolitos; riesgo de arritmias."],
+ porQueNo:{1:"No es por ingestión de bicarbonato en este contexto.",2:"La insuficiencia renal crónica suele dar acidosis metabólica.",3:"El hiperaldosteronismo no es la causa en este contexto de purgas."},
+ trampa:"No relacionar vómitos con alcalosis metabólica hipokalémica.",relacionados:["Bulimia"]},
+{id:"u2_7",unidad:2,grupo:"U2",dif:2,
+ vineta:"Paciente con anorexia nerviosa que corta la comida en trozos microscópicos, la esconde y usa ropa holgada. Refiere 'ilusión de frescor vital' pese a estar caquéctica.",
+ pregunta:"¿Qué psicopatología distintiva de la AN se describe?",
+ opciones:["Ritualización del comer, ocultamiento y 'ilusión de frescor vital'","Ideas delirantes de grandeza","Alucinaciones auditivas","Fuga de ideas"],correcta:0,
+ pasos:["Psicopatología distintiva de la AN","Ritualización del comer, uso de ropa holgada e 'ilusión de frescor vital' pese al deterioro caquéctico.","El dato discriminante es la conducta ritual y la percepción paradójica de vitalidad.","Abordaje psicoterapéutico especializado."],
+ porQueNo:{1:"No son ideas de grandeza.",2:"No son alucinaciones auditivas.",3:"No es fuga de ideas."},
+ trampa:"No reconocer la psicopatología alimentaria específica.",relacionados:["Anorexia"]},
+{id:"u2_8",unidad:2,grupo:"U2",dif:1,
+ vineta:"Ante un paciente con sospecha de TCA, el clínico debe orientar el diagnóstico según el IMC y la presencia de purgas.",
+ pregunta:"¿Qué combinación orienta a Anorexia Nerviosa?",
+ opciones:["IMC <17 con miedo a engordar y distorsión corporal","Peso normal con atracones y purgas","Sobrepeso con atracones sin purgas","Peso normal sin distorsión corporal y aversión sensorial"],correcta:0,
+ pasos:["Anorexia Nerviosa","IMC <17 orienta fuertemente a AN, con miedo a engordar y distorsión corporal.","El dato discriminante es el bajo peso + psicopatología.","Evaluar urgencias médicas."],
+ porQueNo:{1:"Peso normal + atracones + purgas orienta a BN.",2:"Sobrepeso + atracones sin purgas orienta a TA.",3:"Peso normal sin distorsión + aversión sensorial orienta a ARFID."},
+ trampa:"No usar el IMC como orientador.",relacionados:["Anorexia"]},
+
+// ---------- UNIDAD 3 (40) ----------
+{id:"u3_ami_1",unidad:3,grupo:"ATC",dif:2,
+ vineta:"Mujer de 70 años con depresión mayor, insomnio y dolor crónico lumbar. Se inicia Amitriptilina. A la semana presenta boca seca, estreñimiento severo, retención urinaria y un episodio de hipotensión ortostática con caída.",
+ pregunta:"¿Cuál es la mejor interpretación y conducta?",
+ opciones:["Efectos adversos anticolinérgicos e hipotensión por antagonismo M1/H1/alfa-1; revisar dosis y vigilar caídas","Síndrome serotoninérgico; suspender y dar ciproheptadina","Distonía aguda; administrar anticolinérgico","Síndrome de discontinuación; reinstaurar dosis"],correcta:0,
+ pasos:["Amitriptilina (ATC)","Bloqueo SERT/NET + antagonismo M1, H1 y alfa-1.","Boca seca, estreñimiento, retención urinaria (M1) e hipotensión ortostática (alfa-1) en adulta mayor.","Vigilar anticolinérgicos, QT y caídas; ajustar dosis."],
+ porQueNo:{1:"No hay clonus/hipertermia; no es serotoninérgico.",2:"No hay contracción dolorosa de cuello/ojos.",3:"No hay suspensión brusca."},
+ trampa:"No reconocer el perfil anticolinérgico/alfa-1 del ATC en ancianos.",relacionados:["amitriptilina"]},
+{id:"u3_clo_1",unidad:3,grupo:"ATC",dif:2,
+ vineta:"Varón de 26 años con TOC grave. Se plantea tratamiento con un ATC por indicación específica.",
+ pregunta:"¿Qué ATC es de elección para el TOC y cuál es su riesgo característico?",
+ opciones:["Clomipramina; disminuye el umbral convulsivo","Amitriptilina; sedación extrema","Imipramina; enuresis","Desipramina; activador"],correcta:0,
+ pasos:["Clomipramina","Potente bloqueo SERT; indicación de elección dentro de los ATC para TOC.","Mayor selectividad serotoninérgica que otros ATC.","Vigilar convulsiones y síndrome serotoninérgico si se combina."],
+ porQueNo:{1:"Amitriptilina no es la de elección para TOC.",2:"Imipramina se asocia a enuresis, no es la de elección en TOC.",3:"Desipramina es noradrenérgica, no la de elección en TOC."},
+ trampa:"No recordar la indicación específica de Clomipramina.",relacionados:["clomipramina"]},
+{id:"u3_imi_1",unidad:3,grupo:"ATC",dif:1,
+ vineta:"Niño de 7 años con enuresis nocturna. Se decide tratamiento farmacológico.",
+ pregunta:"¿Qué ATC tiene indicación característica para enuresis nocturna?",
+ opciones:["Imipramina","Fluoxetina","Sertralina","Bupropión"],correcta:0,
+ pasos:["Imipramina","Bloqueo SERT/NET + anticolinérgico.","Indicación histórica característica en enuresis nocturna infantil.","Vigilar arritmias y retención urinaria."],
+ porQueNo:{1:"Fluoxetina no es la indicación para enuresis.",2:"Sertralina no es la indicación para enuresis.",3:"Bupropión no se usa en enuresis."},
+ trampa:"No asociar Imipramina con enuresis.",relacionados:["imipramina"]},
+{id:"u3_nor_1",unidad:3,grupo:"ATC",dif:2,
+ vineta:"Paciente con depresión que requiere un ATC con menor sedación que la amitriptilina.",
+ pregunta:"¿Qué ATC es metabolito activo de la amitriptilina y tiene perfil menos sedante?",
+ opciones:["Nortriptilina","Clomipramina","Imipramina","Desipramina"],correcta:0,
+ pasos:["Nortriptilina","Metabolito activo de amitriptilina; inhibición predominantemente noradrenérgica.","Perfil anticolinérgico algo más tolerable que amitriptilina.","Monitorear PA y síntomas anticolinérgicos."],
+ porQueNo:{1:"Clomipramina no es metabolito de amitriptilina.",2:"Imipramina no es metabolito de amitriptilina.",3:"Desipramina es metabolito de imipramina."},
+ trampa:"Confundir el metabolito.",relacionados:["nortriptilina"]},
+{id:"u3_des_1",unidad:3,grupo:"ATC",dif:2,
+ vineta:"Paciente con depresión mayor en quien se busca un ATC con efecto más activador que sedante.",
+ pregunta:"¿Qué ATC tiene inhibición selectiva de NET y efecto activador?",
+ opciones:["Desipramina","Amitriptilina","Clomipramina","Nortriptilina"],correcta:0,
+ pasos:["Desipramina","Inhibición selectiva de NET, metabolito de imipramina.","Efecto más activador que sedante por perfil noradrenérgico.","Vigilar taquicardia, temblor y PA."],
+ porQueNo:{1:"Amitriptilina es sedante.",2:"Clomipramina es serotoninérgica y sedante.",3:"Nortriptilina es noradrenérgica pero no es el metabolito de imipramina ni el más activador descrito."},
+ trampa:"No diferenciar el perfil activador.",relacionados:["desipramina"]},
+{id:"u3_imao_1",unidad:3,grupo:"IMAO",dif:2,
+ vineta:"Paciente en tratamiento con un IMAO asiste a una cena y consume queso maduro y vino tinto. Horas después presenta cefalea intensa y presión arterial muy elevada.",
+ pregunta:"¿Qué está ocurriendo y cuál es el mecanismo?",
+ opciones:["Crisis hipertensiva por tiramina (efecto tiranina)","Síndrome serotoninérgico","Distonía aguda","Hipoglucemia"],correcta:0,
+ pasos:["IMAO + tiramina","La MAO-A degrada tiramina intestinal; al inhibirla, la tiramina eleva catecolaminas y produce crisis hipertensiva.","El dato discriminante es el consumo de queso/vino en un paciente con IMAO.","Evitar alimentos ricos en tiramina; si se combina con sertralina/tramadol → síndrome serotoninérgico."],
+ porQueNo:{1:"El serotoninérgico da clonus/hipertermia, no crisis hipertensiva aislada por queso.",2:"La distonía es extrapiramidal por antipsicóticos.",3:"No es hipoglucemia."},
+ trampa:"No reconocer la interacción con tiramina.",relacionados:["imao"]},
+{id:"u3_flu_1",unidad:3,grupo:"ISRS",dif:2,
+ vineta:"Mujer de 20 años con bulimia nerviosa. Se decide ISRS a dosis altas.",
+ pregunta:"¿Qué ISRS es de elección en bulimia nerviosa y por qué?",
+ opciones:["Fluoxetina; ISRS con evidencia en bulimia y vida media larga","Paroxetina; vida media corta","Sertralina; seguridad cardiovascular","Escitalopram; perfil limpio"],correcta:0,
+ pasos:["Fluoxetina","Bloqueo SERT + antagonista 5HT2C; metabolito norfluoxetina de vida media muy larga.","Es el fármaco de elección en la clase para Bulimia Nerviosa a dosis altas.","Menor riesgo de discontinuación; vigilar activación inicial."],
+ porQueNo:{1:"Paroxetina no es la de elección en bulimia.",2:"Sertralina no es la de elección en bulimia.",3:"Escitalopram no es la de elección en bulimia."},
+ trampa:"No recordar la indicación específica de Fluoxetina.",relacionados:["fluoxetina"]},
+{id:"u3_par_1",unidad:3,grupo:"ISRS",dif:2,
+ vineta:"Varón de 30 años que suspende abruptamente Paroxetina. A las 48 h presenta náuseas, mareos, pesadillas y 'descargas eléctricas en la cabeza'.",
+ pregunta:"¿Qué síndrome es y por qué fármaco?",
+ opciones:["Síndrome de discontinuación por Paroxetina (vida media corta)","Síndrome serotoninérgico por Paroxetina","Distonía aguda","Síndrome de Stevens-Johnson"],correcta:0,
+ pasos:["Síndrome de discontinuación","Paroxetina tiene la vida media más corta del grupo ISRS, por lo que se asocia más a discontinuación severa.","El dato discriminante es la suspensión brusca + síntomas característicos.","Reinstaurar y retirar gradualmente."],
+ porQueNo:{1:"El serotoninérgico requiere combinación con otro serotoninérgico y da clonus/hipertermia.",2:"La distonía es extrapiramidal.",3:"El Stevens-Johnson es rash cutáneo por Lamotrigina."},
+ trampa:"Confundir discontinuación con serotoninérgico.",relacionados:["paroxetina"]},
+{id:"u3_ser_1",unidad:3,grupo:"ISRS",dif:2,
+ vineta:"Mujer de 28 años, embarazada de 12 semanas, con depresión moderada. Se debe elegir ISRS.",
+ pregunta:"¿Cuál es el ISRS de elección y por qué?",
+ opciones:["Sertralina; alta seguridad cardiovascular y datos en embarazo","Paroxetina; vida media corta","Fluoxetina; vida media larga","Citalopram; QTc"],correcta:0,
+ pasos:["Sertralina","Bloqueo SERT + débil DAT; alta seguridad cardiovascular.","Ideal en embarazo/posparto y en infarto miocárdico reciente.","Evitar Paroxetina (malformaciones cardíacas) y Valproato."],
+ porQueNo:{1:"Paroxetina se asocia a malformaciones cardíacas fetales.",2:"Fluoxetina no es la de elección en embarazo según el material.",3:"Citalopram prolonga QTc."},
+ trampa:"Elegir Paroxetina por desconocer la contraindicación en embarazo.",relacionados:["sertralina"]},
+{id:"u3_cit_1",unidad:3,grupo:"ISRS",dif:2,
+ vineta:"Paciente de 75 años con depresión y cardiopatía. Se inicia Citalopram a dosis altas. En el ECG se observa prolongación del QTc.",
+ pregunta:"¿Qué ISRS produce prolongación del QTc dosis-dependiente?",
+ opciones:["Citalopram","Sertralina","Fluoxetina","Paroxetina"],correcta:0,
+ pasos:["Citalopram","Bloqueo SERT; produce prolongación del QTc dosis-dependiente.","Precaución en ancianos y cardiópatas.","Vigilancia electrocardiográfica a dosis elevadas."],
+ porQueNo:{1:"Sertralina tiene alta seguridad cardiovascular.",2:"Fluoxetina no es la descrita con QTc dosis-dependiente.",3:"Paroxetina se asocia más a discontinuación."},
+ trampa:"No vigilar QTc con Citalopram.",relacionados:["citalopram"]},
+{id:"u3_esc_1",unidad:3,grupo:"ISRS",dif:2,
+ vineta:"Paciente polimedicado con depresión y ansiedad; se busca un ISRS con perfil de tolerancia limpio y bajas interacciones.",
+ pregunta:"¿Qué ISRS cumple mejor ese perfil?",
+ opciones:["Escitalopram","Paroxetina","Fluoxetina","Citalopram"],correcta:0,
+ pasos:["Escitalopram","Enantiómero puro S-citalopram; inhibición selectiva de SERT sin acción antihistamínica/muscarínica relevante.","Perfil de tolerancia más limpio y menos interacciones.","Vigilar QTc a dosis altas."],
+ porQueNo:{1:"Paroxetina tiene más interacciones y discontinuación.",2:"Fluoxetina inhibe CYP450 y tiene vida media muy larga.",3:"Citalopram racémico tiene más efectos y QTc."},
+ trampa:"No diferenciar escitalopram de citalopram.",relacionados:["escitalopram"]},
+{id:"u3_ven_1",unidad:3,grupo:"DUAL",dif:2,
+ vineta:"Paciente con depresión que inicia Venlafaxina a dosis altas. Presenta elevación de presión arterial e insomnio.",
+ pregunta:"¿Cuál es la explicación y qué vigilar?",
+ opciones:["Efecto noradrenérgico dosis-dependiente; vigilar PA","Efecto serotoninérgico puro","Síndrome de discontinuación","Distonía aguda"],correcta:0,
+ pasos:["Venlafaxina","Inhibe SERT a dosis bajas, NET a dosis ≥150 mg y DAT a dosis >300 mg.","El efecto noradrenérgico eleva la PA e induce insomnio.","Vigilar PA; alto riesgo de discontinuación por vida media corta."],
+ porQueNo:{1:"No es serotoninérgico puro.",2:"No hay suspensión.",3:"No es extrapiramidal."},
+ trampa:"No recordar el efecto dosis-dependiente sobre la PA.",relacionados:["venlafaxina"]},
+{id:"u3_desv_1",unidad:3,grupo:"DUAL",dif:2,
+ vineta:"Paciente polimedicado en quien la Venlafaxina causaba variabilidad por interacciones con CYP2D6.",
+ pregunta:"¿Qué alternativa dual evita el CYP2D6 y reduce interacciones?",
+ opciones:["Desvenlafaxina","Duloxetina","Milnacipran","Mirtazapina"],correcta:0,
+ pasos:["Desvenlafaxina","Metabolito activo de venlafaxina; no requiere CYP2D6.","Reduce interacciones y variabilidad interindividual.","Opción en polimedicados."],
+ porQueNo:{1:"Duloxetina no es el metabolito de venlafaxina.",2:"Milnacipran no es el metabolito de venlafaxina.",3:"Mirtazapina no es dual SERT/NET."},
+ trampa:"No conocer la ventaja farmacocinética de Desvenlafaxina.",relacionados:["desvenlafaxina"]},
+{id:"u3_dul_1",unidad:3,grupo:"DUAL",dif:2,
+ vineta:"Mujer de 50 años con depresión mayor y fibromialgia (dolor osteomuscular difuso).",
+ pregunta:"¿Qué antidepresivo es de elección y por qué?",
+ opciones:["Duloxetina; dual SERT/NET con eficacia en dolor/fibromialgia","Fluoxetina; ISRS puro","Bupropión; sin serotonina","Mirtazapina; sedante"],correcta:0,
+ pasos:["Duloxetina","Inhibición dual SERT/NET balanceada, sin afinidad M1/H1/alfa-1.","Eficaz en depresión y dolor somático crónico/fibromialgia.","Vigilar función hepática; contraindicada en hepatopatía."],
+ porQueNo:{1:"Fluoxetina no es la de elección para dolor/fibromialgia.",2:"Bupropión no tiene acción serotoninérgica ni es la de elección para dolor.",3:"Mirtazapina no es la de elección para fibromialgia."},
+ trampa:"No asociar Duloxetina con fibromialgia.",relacionados:["duloxetina"]},
+{id:"u3_mil_1",unidad:3,grupo:"DUAL",dif:3,
+ vineta:"Varón de 60 años con fibromialgia y síntomas prostáticos. Se inicia Milnacipran. Presenta retención urinaria y diaforesis.",
+ pregunta:"¿Cuál es la explicación y qué vigilar?",
+ opciones:["Mayor selectividad noradrenérgica; vigilar retención urinaria","Efecto serotoninérgico puro","Síndrome de discontinuación","Hipotensión por alfa-1"],correcta:0,
+ pasos:["Milnacipran","Bloqueo de NET superior a SERT.","Perfil más energizante/activador; puede dar retención urinaria y diaforesis.","Vigilar en síntomas prostáticos o retención urinaria."],
+ porQueNo:{1:"No es serotoninérgico puro.",2:"No hay suspensión.",3:"No tiene afinidad alfa-1."},
+ trampa:"No recordar el perfil noradrenérgico de Milnacipran.",relacionados:["milnacipran"]},
+{id:"u3_bup_1",unidad:3,grupo:"IRDN",dif:2,
+ vineta:"Paciente con depresión que desea evitar disfunción sexual. Se considera Bupropión. Tiene antecedente de epilepsia.",
+ pregunta:"¿Es adecuado y por qué?",
+ opciones:["No; Bupropión disminuye el umbral convulsivo y está contraindicado en epilepsia","Sí; no produce disfunción sexual","Sí; a dosis bajas","Solo si se asocia a ISRS"],correcta:0,
+ pasos:["Bupropión","Bloqueo DAT/NET sin acción serotoninérgica; no produce disfunción sexual.","Contraindicado en epilepsia/TEC y TCA por ↓ umbral convulsivo.","Elegir otra opción; vigilar convulsiones."],
+ porQueNo:{1:"Aunque no dé disfunción sexual, la epilepsia lo contraindica.",2:"La dosis baja no elimina el riesgo convulsivo.",3:"Asociar ISRS no resuelve la contraindicación."},
+ trampa:"Elegir Bupropión solo por el perfil sexual, ignorando la epilepsia.",relacionados:["bupropion"]},
+{id:"u3_bup_2",unidad:3,grupo:"IRDN",dif:2,
+ vineta:"Paciente con bulimia nerviosa y depresión. Se plantea Bupropión por no producir disfunción sexual.",
+ pregunta:"¿Cuál es la conducta correcta?",
+ opciones:["No indicarlo; contraindicado en TCA por riesgo de convulsiones","Indicarlo a dosis bajas","Indicarlo solo si corrige la hipokalemia","Indicarlo junto a Fluoxetina"],correcta:0,
+ pasos:["Bupropión","Contraindicado en anorexia/bulimia por desequilibrios hidroelectrolíticos y riesgo convulsivo.","El dato discriminante es el TCA.","Usar otra opción (p. ej. Fluoxetina en bulimia)."],
+ porQueNo:{1:"La dosis baja no elimina la contraindicación.",2:"Corregir electrolitos no elimina la contraindicación formal.",3:"Asociar Fluoxetina no resuelve el riesgo."},
+ trampa:"Error frecuente: prescribir Bupropión en TCA.",relacionados:["bupropion"]},
+{id:"u3_mir_1",unidad:3,grupo:"NaSSA",dif:2,
+ vineta:"Anciano de 72 años con depresión mayor, insomnio global y pérdida de peso significativa (IMC 17.5).",
+ pregunta:"¿Qué antidepresivo es de elección y por qué?",
+ opciones:["Mirtazapina; sedante y ↑ apetito/peso, sin disfunción sexual","Bupropión; activador","Venlafaxina; dual","Sertralina; ISRS"],correcta:0,
+ pasos:["Mirtazapina","Antagonista alfa-2 y 5HT2A/C, 5HT3, H1; sedante y ↑ apetito.","Ideal en depresión con insomnio severo y baja de peso.","No produce disfunción sexual ni náuseas (bloqueo 5HT3)."],
+ porQueNo:{1:"Bupropión activaría y no ayuda al insomnio ni al peso.",2:"Venlafaxina puede dar insomnio y no es la de elección aquí.",3:"Sertralina no es sedante ni favorece el peso."},
+ trampa:"No asociar Mirtazapina con insomnio + baja de peso.",relacionados:["mirtazapina"]},
+{id:"u3_hal_1",unidad:3,grupo:"TIPICO",dif:2,
+ vineta:"Varón de 22 años con agitación psicótica. Se administra Haloperidol. A las pocas horas presenta tortícolis y crisis oculógiras.",
+ pregunta:"¿Qué efecto adverso es y cómo se trata?",
+ opciones:["Distonía aguda; tratar con anticolinérgicos","Acatisia; reducir dosis","Discinesia tardía; suspender","Síndrome neuroléptico maligno; dantroleno"],correcta:0,
+ pasos:["Haloperidol","Antagonista D2 potente; elevado riesgo de SEP.","Contracción dolorosa de cuello/ojos en primeras horas = distonía aguda.","Tratar con anticolinérgicos."],
+ porQueNo:{1:"La acatisia es inquietud motora, no contracción dolorosa.",2:"La discinesia tardía es crónica, no de primeras horas.",3:"El SNM cursa fiebre/rigidez/alteración autonómica."},
+ trampa:"Confundir distonía con acatisia.",relacionados:["haloperidol"]},
+{id:"u3_clor_1",unidad:3,grupo:"TIPICO",dif:2,
+ vineta:"Paciente con psicosis y agitación, hipotensión ortostática marcada y somnolencia intensa tras Clorpromazina.",
+ pregunta:"¿Qué características explican este cuadro?",
+ opciones:["Baja potencia con fuerte bloqueo H1/M1/alfa-1","Alta potencia D2 pura","Agonista parcial D2","Inhibidor de SERT"],correcta:0,
+ pasos:["Clorpromazina","Antagonismo D2 con fuerte bloqueo H1, M1 y alfa-1.","Sedación e hipotensión ortostática marcadas; menor SEP que haloperidol.","Vigilar hipotensión y somnolencia."],
+ porQueNo:{1:"No es alta potencia D2 pura.",2:"No es agonista parcial (eso es aripiprazol).",3:"No es ISRS."},
+ trampa:"No reconocer el perfil de baja potencia.",relacionados:["clorpromazina"]},
+{id:"u3_flu_2",unidad:3,grupo:"TIPICO",dif:2,
+ vineta:"Paciente con esquizofrenia crónica y nula adherencia al tratamiento oral.",
+ pregunta:"¿Qué antipsicótico típico en forma depósito garantiza adherencia?",
+ opciones:["Flufenazina depot IM cada 2-4 semanas","Haloperidol oral","Clorpromazina oral","Aripiprazol oral"],correcta:0,
+ pasos:["Flufenazina","Alta potencia D2; presentación depot (enantato/decanoato).","Administración IM cada 2-4 semanas garantiza adherencia.","Vigilar SEP y parkinsonismo."],
+ porQueNo:{1:"Haloperidol oral no resuelve la adherencia.",2:"Clorpromazina oral no resuelve la adherencia.",3:"Aripiprazol oral no resuelve la adherencia."},
+ trampa:"No conocer la presentación depot.",relacionados:["flufenazina"]},
+{id:"u3_zuc_1",unidad:3,grupo:"TIPICO",dif:3,
+ vineta:"Paciente con agitación psicomotora aguda y agresividad. Se elige Zuclopentixol acufase.",
+ pregunta:"¿Cuál es la característica de esta presentación?",
+ opciones:["Acción rápida para agitación de 2-3 días","Depósito mensual","Acción ultracorta intravenosa","Sin SEP"],correcta:0,
+ pasos:["Zuclopentixol","Tioxanteno; bloqueo D1/D2.","Acufase: acción rápida para agitación de 2-3 días; también hay depósito.","Vigilar sedación y rigidez extrapiramidal."],
+ porQueNo:{1:"El depósito es otra presentación.",2:"No es ultracorta IV.",3:"Sí produce SEP."},
+ trampa:"No diferenciar acufase de depósito.",relacionados:["zuclopentixol"]},
+{id:"u3_flup_1",unidad:3,grupo:"TIPICO",dif:3,
+ vineta:"Paciente con esquizofrenia crónica en tratamiento con Flupentixol. Presenta acatisia y distonía.",
+ pregunta:"¿Qué familia y riesgo corresponden?",
+ opciones:["Tioxanteno; riesgo elevado de SEP","Butirofenona; sin SEP","Dibenzodiazepina; agranulocitosis","Benzisoxazol; QTc"],correcta:0,
+ pasos:["Flupentixol","Tioxanteno; bloqueo D2/D1.","Perfil similar a flufenazina con riesgo elevado de SEP.","Monitorizar acatisia y distonías."],
+ porQueNo:{1:"No es butirofenona (haloperidol).",2:"No es dibenzodiazepina (clozapina).",3:"No es benzisoxazol (risperidona)."},
+ trampa:"No ubicar la familia farmacológica.",relacionados:["flupentixol"]},
+{id:"u3_ris_1",unidad:3,grupo:"ATIPICO",dif:2,
+ vineta:"Paciente con psicosis en tratamiento con Risperidona. Se aumenta la dosis a 8 mg/día y presenta temblor y galactorrea.",
+ pregunta:"¿Cuál es la explicación?",
+ opciones:["A dosis >6 mg pierde atipicidad y produce SEP/hiperprolactinemia","Es un efecto serotoninérgico","Es síndrome de discontinuación","Es distonía aguda por vía nigroestriada"],correcta:0,
+ pasos:["Risperidona","Antagonismo 5HT2A/D2; a dosis >6 mg/día pierde atipicidad.","Aparecen SEP e hiperprolactinemia (galactorrea/amenorrea).","Reducir dosis o cambiar; vigilar prolactina."],
+ porQueNo:{1:"No es serotoninérgico.",2:"No hay suspensión.",3:"La distonía aguda es contracción dolorosa, no temblor/galactorrea."},
+ trampa:"No recordar el umbral de 6 mg.",relacionados:["risperidona"]},
+{id:"u3_que_1",unidad:3,grupo:"ATIPICO",dif:2,
+ vineta:"Paciente con Parkinson y psicosis. Se requiere un antipsicótico que no induzca SEP.",
+ pregunta:"¿Qué atípico es útil en Parkinson con psicosis?",
+ opciones:["Quetiapina","Haloperidol","Risperidona a dosis alta","Flufenazina"],correcta:0,
+ pasos:["Quetiapina","Antagonismo 5HT2A/D2 con rápida disociación D2 y bloqueo H1.","Mínimo/nulo riesgo de SEP; útil en Parkinson con psicosis.","También útil en depresión bipolar e insomnio."],
+ porQueNo:{1:"Haloperidol está contraindicado en Parkinson.",2:"Risperidona a dosis alta da SEP.",3:"Flufenazina está contraindicada en parkinsonismo."},
+ trampa:"Elegir un típico en Parkinson.",relacionados:["quetiapina"]},
+{id:"u3_ari_1",unidad:3,grupo:"ATIPICO",dif:2,
+ vineta:"Paciente con esquizofrenia que inicia Aripiprazol. Presenta inquietud motora desesperante e incapacidad de estar quieto.",
+ pregunta:"¿Qué efecto adverso característico es y qué mecanismo tiene el fármaco?",
+ opciones:["Acatisia; agonista parcial D2/5HT1A","Distonía; antagonista D2 puro","Parkinsonismo; antagonista M1","Síndrome serotoninérgico; ISRS"],correcta:0,
+ pasos:["Aripiprazol","Agonista parcial D2 y 5HT1A, antagonista 5HT2A ('estabilizador de dopamina').","Acatisia hasta en 25%; peso neutro y sin ↑ prolactina.","Manejar acatisia (reducir dosis, betabloqueante)."],
+ porQueNo:{1:"No es antagonista D2 puro.",2:"No es antagonista M1.",3:"No es ISRS."},
+ trampa:"No reconocer la acatisia como efecto característico de Aripiprazol.",relacionados:["aripiprazol"]},
+{id:"u3_ola_1",unidad:3,grupo:"ATIPICO",dif:2,
+ vineta:"Paciente que inicia Olanzapina. A los dos meses sube 10 kg e incrementa la glicemia.",
+ pregunta:"¿Qué riesgo característico presenta Olanzapina?",
+ opciones:["Síndrome metabólico máximo (peso ++++, hiperglicemia, dislipidemia)","Agranulocitosis","Sialorrea","Acatisia aislada"],correcta:0,
+ pasos:["Olanzapina","Antagonismo D2, 5HT2A, H1, M1, alfa-1.","Riesgo metabólico más alto junto a clozapina: ↑↑↑↑ peso, hiperglicemia, dislipidemia.","Monitorizar peso, glicemia y lípidos."],
+ porQueNo:{1:"La agranulocitosis es de clozapina.",2:"La sialorrea es de clozapina.",3:"La acatisia es más de aripiprazol/haloperidol."},
+ trampa:"No vigilar el síndrome metabólico.",relacionados:["olanzapina"]},
+{id:"u3_cloz_1",unidad:3,grupo:"ATIPICO",dif:2,
+ vineta:"Paciente con esquizofrenia resistente a risperidona y olanzapina, con alto riesgo suicida. Se inicia Clozapina. Presenta fiebre y dolor de garganta.",
+ pregunta:"¿Cuál es la conducta inmediata y qué riesgo se vigila?",
+ opciones:["Solicitar hemograma urgente por riesgo de agranulocitosis","Aumentar la dosis","Suspender por síndrome serotoninérgico","Administrar flumazenil"],correcta:0,
+ pasos:["Clozapina","Antagonismo débil D2, D4, 5HT2A; máxima eficacia y efecto antisuicida.","Riesgo de agranulocitosis (0.8%) y neutropenia (3%); hemogramas obligatorios.","Fiebre/dolor de garganta → hemograma urgente; vigilar sialorrea y estreñimiento."],
+ porQueNo:{1:"Aumentar la dosis es peligroso ante posible agranulocitosis.",2:"No es serotoninérgico.",3:"El flumazenil es antídoto de BZD."},
+ trampa:"No reconocer la agranulocitosis.",relacionados:["clozapina"]},
+{id:"u3_alp_1",unidad:3,grupo:"BZD",dif:1,
+ vineta:"Paciente con trastorno de pánico que solicita Alprazolam crónico. Refiere escalada de dosis y rebote de ansiedad.",
+ pregunta:"¿Cuál es la actitud correcta?",
+ opciones:["No usar BZD como tratamiento crónico de elección; los ISRS son de elección","Aumentar la dosis indefinidamente","Cambiar a otro BZD crónico","Suspender bruscamente"],correcta:0,
+ pasos:["Alprazolam","BZD de alta potencia; elevadísimo potencial adictivo y rebote.","Las BZD son sintomáticas a corto plazo; los ISRS son el tratamiento de elección crónico.","Retirar gradualmente y psicoeducar."],
+ porQueNo:{1:"Aumentar la dosis agrava dependencia.",2:"Cambiar de BZD no resuelve el problema de fondo.",3:"La suspensión brusca produce rebote/abstinencia."},
+ trampa:"Error frecuente: BZD crónicas para ansiedad.",relacionados:["alprazolam"]},
+{id:"u3_clon_1",unidad:3,grupo:"BZD",dif:2,
+ vineta:"Anciana de 82 años que inicia Clonazepam por ansiedad. Presenta ataxia y sufre una caída con fractura de cadera.",
+ pregunta:"¿Qué riesgo característico de las BZD en ancianos se evidencia?",
+ opciones:["Caídas y fracturas por ataxia/sedación; riesgo de demencia con uso crónico","Agranulocitosis","Síndrome serotoninérgico","Hiperprolactinemia"],correcta:0,
+ pasos:["Clonazepam","Modulador alostérico GABA-A.","En ancianos aumenta el riesgo de caídas, fractura de cadera y demencia con uso crónico.","Evitar BZD en ancianos; si es imprescindible, la menor dosis y tiempo."],
+ porQueNo:{1:"No es agranulocitosis.",2:"No es serotoninérgico.",3:"No eleva prolactina."},
+ trampa:"No considerar el riesgo de caídas en ancianos.",relacionados:["clonazepam"]},
+{id:"u3_lor_1",unidad:3,grupo:"BZD",dif:2,
+ vineta:"Paciente con cirrosis hepática por alcohol que requiere una benzodiacepina por ansiedad intensa.",
+ pregunta:"¿Cuál es la BZD más segura y por qué?",
+ opciones:["Lorazepam; sin metabolización hepática de primer paso (glucuronidación)","Diazepam; vida media larga","Clonazepam; alta potencia","Alprazolam; vida media intermedia"],correcta:0,
+ pasos:["Lorazepam","BZD de alta potencia; se metaboliza por glucuronidación directa, sin CYP450 de primer paso.","Es la BZD más segura en daño hepático o alcoholismo.","Vigilar sedación y depresión respiratoria."],
+ porQueNo:{1:"Diazepam depende del hígado y acumula metabolitos.",2:"Clonazepam se metaboliza hepáticamente.",3:"Alprazolam se metaboliza por CYP450."},
+ trampa:"No recordar la ventaja del Lorazepam en hepatopatía.",relacionados:["lorazepam"]},
+{id:"u3_dia_1",unidad:3,grupo:"BZD",dif:2,
+ vineta:"Paciente en status epiléptico en urgencias.",
+ pregunta:"¿Qué BZD es útil para frenar convulsiones y por qué?",
+ opciones:["Diazepam; vida media larga y efecto anticonvulsivante","Clotiazepam; vida media corta","Alprazolam; pánico","Lorazepam; solo ansiedad"],correcta:0,
+ pasos:["Diazepam","BZD de potencia media y vida media muy larga; efectos ansiolíticos, sedantes, miorrelajantes y anticonvulsivantes.","Útil en status epiléptico y abstinencia alcohólica severa.","Vigilar depresión respiratoria y acumulación de metabolitos."],
+ porQueNo:{1:"Clotiazepam es de vida corta y menos sedante.",2:"Alprazolam es para pánico.",3:"Lorazepam también sirve, pero el material destaca Diazepam para status epiléptico."},
+ trampa:"No asociar Diazepam con status epiléptico.",relacionados:["diazepam"]},
+{id:"u3_clot_1",unidad:3,grupo:"BZD",dif:3,
+ vineta:"Paciente que requiere un ansiolítico puntual para el día sin quedar marcadamente sedado.",
+ pregunta:"¿Qué BZD tiene menor efecto sedante y miorrelajación, útil durante el día?",
+ opciones:["Clotiazepam","Diazepam","Clonazepam","Alprazolam"],correcta:0,
+ pasos:["Clotiazepam","Tienotriazolodiazepina de potencia media-baja y vida media corta (4-6 h).","Menor efecto sedante y miorrelajación; permite uso diurno.","Útil en ansiedad diurna y crisis puntuales."],
+ porQueNo:{1:"Diazepam es más sedante y de vida larga.",2:"Clonazepam es alta potencia y sedante.",3:"Alprazolam es alta potencia con rebote."},
+ trampa:"No conocer el perfil del Clotiazepam.",relacionados:["clotiazepam"]},
+{id:"u3_flum_1",unidad:3,grupo:"ANTID",dif:2,
+ vineta:"Paciente soporoso en urgencias tras ingesta masiva de Clonazepam. Se administra Flumazenil y recupera la lucidez en 2 minutos.",
+ pregunta:"¿Qué es el Flumazenil y cuándo está contraindicado?",
+ opciones:["Antagonista competitivo GABA-A; contraindicado en epilepsia con BZD crónicas o sobredosis mixta con ATC","Agonista GABA-A; seguro en todos","Antídoto de opioides","ISRS"],correcta:0,
+ pasos:["Flumazenil","Antagonista competitivo del sitio de unión de las BZD en GABA-A.","Revierte sedación/depresión respiratoria en ~2 min.","Contraindicado en epilepsia con BZD crónicas o sobredosis mixta con ATC (convulsiones)."],
+ porQueNo:{1:"No es agonista.",2:"El antídoto de opioides es la naloxona.",3:"No es ISRS."},
+ trampa:"Confundir Flumazenil con Naloxona.",relacionados:["flumazenil"]},
+{id:"u3_lit_1",unidad:3,grupo:"EST",dif:2,
+ vineta:"Mujer de 40 años con trastorno bipolar en tratamiento con Litio. Presenta temblor fino, poliuria y polidipsia.",
+ pregunta:"¿Qué actitud es la más adecuada?",
+ opciones:["Solicitar litemia, función renal y TSH; son efectos crónicos frecuentes","Suspender de inmediato por toxicidad grave","Añadir betabloqueante sin analítica","Cambiar a Valproato por el temblor"],correcta:0,
+ pasos:["Litio","Margen estrecho (0.6-1.2 mEq/L); antisuicida.","Temblor, poliuria y polidipsia son efectos secundarios crónicos frecuentes; puede dar hipotiroidismo.","Monitorizar litemia, creatinina y TSH; no suspender sin datos de toxicidad."],
+ porQueNo:{1:"No hay datos de toxicidad grave (ataxia, vómitos, confusión).",2:"Añadir betabloqueante sin analítica no es seguro.",3:"Cambiar a Valproato sin evaluar no es lo indicado."},
+ trampa:"Suspender Litio ante efectos esperables.",relacionados:["litio"]},
+{id:"u3_val_1",unidad:3,grupo:"EST",dif:2,
+ vineta:"Mujer joven con trastorno bipolar que planea embarazo. Se plantea Ácido Valproico.",
+ pregunta:"¿Es adecuado y por qué?",
+ opciones:["No; contraindicado en embarazo por defectos del tubo neural","Sí; es el más seguro en embarazo","Sí; a dosis bajas","Solo si se asocia a ácido fólico"],correcta:0,
+ pasos:["Ácido Valproico","Bloquea canales de Na+, ↑ GABA; estabilizador del ánimo.","Contraindicado en embarazo (defectos del tubo neural/espina bífida) y en mujeres fértiles sin anticoncepción segura.","Elegir alternativa; si imprescindible, anticoncepción y folato."],
+ porQueNo:{1:"No es el más seguro en embarazo.",2:"La dosis baja no elimina el riesgo teratogénico.",3:"El ácido fólico reduce pero no elimina el riesgo."},
+ trampa:"No reconocer la teratogenicidad del Valproato.",relacionados:["valproico"]},
+{id:"u3_lam_1",unidad:3,grupo:"EST",dif:2,
+ vineta:"Paciente bipolar que inicia Lamotrigina. A las dos semanas presenta rash cutáneo con descamación.",
+ pregunta:"¿Cuál es la conducta inmediata y qué síndrome se vigila?",
+ opciones:["Suspender inmediatamente; vigilar Síndrome de Stevens-Johnson","Aumentar la dosis","Continuar y observar","Añadir antihistamínico y continuar"],correcta:0,
+ pasos:["Lamotrigina","Bloquea canales de Na+/Ca2+; perfil antidepresivo en TAB.","Titulación lenta para evitar reacciones dermatológicas graves.","Rash → suspender; riesgo de Stevens-Johnson."],
+ porQueNo:{1:"Aumentar la dosis agrava el riesgo.",2:"Continuar es peligroso.",3:"El antihistamínico no previene el Stevens-Johnson."},
+ trampa:"No suspender ante rash por Lamotrigina.",relacionados:["lamotrigina"]},
+{id:"u3_zop_1",unidad:3,grupo:"HIPN",dif:1,
+ vineta:"Paciente que consulta por sabor amargo/metálico matutino persistente tras iniciar pastilla para dormir.",
+ pregunta:"¿Qué hipnótico Z produce este efecto característico?",
+ opciones:["Zopiclona","Zolpidem","Eszopiclona","Melatonina"],correcta:0,
+ pasos:["Zopiclona","Agonista GABA-A alfa-1; insomnio a corto plazo.","Produce sabor metálico/amargo, somnolencia diurna y amnesia anterógrada.","Eszopiclona tiene menor severidad de ese sabor."],
+ porQueNo:{1:"Zolpidem se asocia a conductas complejas del sueño, no a sabor metálico típico.",2:"Eszopiclona tiene menor sabor metálico.",3:"Melatonina no es del grupo."},
+ trampa:"No asociar Zopiclona con sabor metálico.",relacionados:["zopiclona"]},
+{id:"u3_esz_1",unidad:3,grupo:"HIPN",dif:3,
+ vineta:"Paciente con insomnio de conciliación que presentó sabor metálico intenso con Zopiclona. Se busca alternativa con mejor tolerancia.",
+ pregunta:"¿Qué opción tiene mejor perfil y menor sabor metálico?",
+ opciones:["Eszopiclona","Zolpidem","Clonazepam","Diazepam"],correcta:0,
+ pasos:["Eszopiclona","Enantiómero activo S de la zopiclona; modula GABA-A.","Mejor tolerancia y menor severidad del sabor metálico.","Alternativa en insomnio de conciliación."],
+ porQueNo:{1:"Zolpidem no es el mismo perfil y da conductas complejas.",2:"Clonazepam es BZD, no hipnótico Z.",3:"Diazepam es BZD de vida larga."},
+ trampa:"No diferenciar eszopiclona de zopiclona.",relacionados:["eszopiclona"]},
+{id:"u3_zol_1",unidad:3,grupo:"HIPN",dif:2,
+ vineta:"Paciente que inicia Zolpidem y presenta episodios de sonambulismo y de comer dormido con amnesia.",
+ pregunta:"¿Qué efecto característico de Zolpidem se describe?",
+ opciones:["Conductas complejas del sueño con amnesia","Sabor metálico","Agranulocitosis","Hiperprolactinemia"],correcta:0,
+ pasos:["Zolpidem","Agonista selectivo alfa-1 de GABA-A (sedante puro).","Puede inducir conductas complejas del sueño con amnesia (sonambulismo, comer dormido).","Usar por períodos breves; advertir al paciente."],
+ porQueNo:{1:"El sabor metálico es de zopiclona.",2:"La agranulocitosis es de clozapina.",3:"La hiperprolactinemia es de antipsicóticos."},
+ trampa:"No advertir las conductas complejas del sueño.",relacionados:["zolpidem"]},
+{id:"u3_met_1",unidad:3,grupo:"ESTIM",dif:2,
+ vineta:"Niño con TDAH en tratamiento con Metilfenidato. Baja de peso y tiene dificultades para quedarse dormido.",
+ pregunta:"¿Qué efectos secundarios típicos presenta y qué mecanismo tiene el fármaco?",
+ opciones:["Anorexia e insomnio; bloquea DAT/NET","Sabor metálico; agonista GABA","Agranulocitosis; antagonista D4","Hiperprolactinemia; antagonista D2"],correcta:0,
+ pasos:["Metilfenidato","Bloquea NET y DAT, ↑ dopamina/noradrenalina en corteza prefrontal.","Produce anorexia, insomnio, dolor abdominal y taquicardia.","Ajustar horario y monitorizar crecimiento."],
+ porQueNo:{1:"No es agonista GABA.",2:"No es antagonista D4.",3:"No eleva prolactina."},
+ trampa:"No reconocer los efectos típicos del estimulante.",relacionados:["metilfenidato"]},
+{id:"u3_lis_1",unidad:3,grupo:"ESTIM",dif:2,
+ vineta:"Adulto con TDAH y trastorno por atracones moderado. Se busca estimulante de acción prolongada con menor riesgo de abuso.",
+ pregunta:"¿Qué fármaco cumple ese perfil y por qué?",
+ opciones:["Lisdexanfetamina; profármaco de acción suave y prolongada","Metilfenidato; acción corta","Zolpidem; hipnótico","Bupropión; no estimulante"],correcta:0,
+ pasos:["Lisdexanfetamina","Profármaco que libera d-anfetamina por escisión enzimática en glóbulos rojos.","Acción suave, prolongada y menor riesgo de abuso; útil en TDAH y atracones.","Contraindicada en cardiopatías, hipertensión, glaucoma y psicosis."],
+ porQueNo:{1:"Metilfenidato tiene acción más corta y mayor riesgo de abuso.",2:"Zolpidem es hipnótico.",3:"Bupropión no es estimulante del grupo."},
+ trampa:"No conocer el perfil de profármaco.",relacionados:["lisdexanfetamina"]},
+{id:"u3_tec_1",unidad:3,grupo:"NEURO",dif:2,
+ vineta:"Paciente con depresión grave, rechazo alimentario completo, inmovilidad (catatonía) e ideación suicida inminente que no responde a psicofármacos.",
+ pregunta:"¿Cuál es la mejor opción y por qué?",
+ opciones:["TEC; mayor rapidez y eficacia en urgencia vital","Aumentar ISRS y esperar 4 semanas","Iniciar Bupropión","EMT de inmediato"],correcta:0,
+ pasos:["TEC","Induce convulsión terapéutica bajo anestesia; neuroplasticidad rápida.","Indicada en depresión grave con riesgo suicida inminente, catatonía y manía refractaria.","Es la terapia de mayor rapidez en urgencia vital."],
+ porQueNo:{1:"La latencia de 2-4 semanas es incompatible con la urgencia.",2:"Bupropión no es para urgencia vital.",3:"La EMT es para depresión resistente sin urgencia vital."},
+ trampa:"No reconocer la indicación urgente de TEC.",relacionados:["tec"]},
+{id:"u3_emt_1",unidad:3,grupo:"NEURO",dif:2,
+ vineta:"Paciente con depresión unipolar resistente, marcapasos cardíaco y rechazo a TEC.",
+ pregunta:"¿Qué opción de neuromodulación es la más adecuada y qué contraindicación presenta?",
+ opciones:["EMT; contraindicada con marcapasos o implantes metálicos intracraneales","TEC; contraindicada en masa intracraneal","Litio; contraindicado en embarazo","Clozapina; agranulocitosis"],correcta:0,
+ pasos:["EMT","Campos magnéticos pulsados sobre corteza prefrontal dorsolateral; no requiere anestesia.","Indicada en depresión unipolar resistente; contraindicada con marcapasos o implantes metálicos intracraneales.","Alternativa cuando no se tolera fármacos o se rechaza TEC."],
+ porQueNo:{1:"La TEC está contraindicada en masa intracraneal, no es la opción aquí por el marcapasos.",2:"El Litio no es neuromodulación.",3:"La Clozapina es antipsicótico."},
+ trampa:"No conocer la contraindicación de EMT con marcapasos.",relacionados:["emt"]}
+];
+
+/* ============================================================
+   MOTOR — Estado, storage, render, navegación
+   ============================================================ */
+const GRUPO_NOMBRE = {
+  ATC:"Antidepresivos Tricíclicos", IMAO:"IMAO", ISRS:"ISRS", DUAL:"Duales (ISRSN)",
+  IRDN:"IRDN (Bupropión)", NaSSA:"NaSSA (Mirtazapina)", TIPICO:"Antipsicóticos Típicos",
+  ATIPICO:"Antipsicóticos Atípicos", BZD:"Benzodiacepinas", ANTID:"Antídoto BZD",
+  EST:"Estabilizadores del Ánimo", HIPN:"Hipnóticos Z", ESTIM:"Psicoestimulantes", NEURO:"Neuromodulación"
+};
+const GRUPO_ORDEN = ["ATC","IMAO","ISRS","DUAL","IRDN","NaSSA","TIPICO","ATIPICO","BZD","ANTID","EST","HIPN","ESTIM","NEURO"];
+
+const Storage = (()=>{
+  let mem = {};
+  function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return mem[k]??null; } }
+  function safeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } }
+  return {
+    get(k){ const v=safeGet(k); if(v==null) return null; try{return JSON.parse(v);}catch(e){return null;} },
+    set(k,v){ safeSet(k, JSON.stringify(v)); },
+    raw(k){ return safeGet(k); }
+  };
+})();
+
+const state = {
+  mode:"menu",
+  aprender:{ idx:0, recall:false, eval:{} },
+  casos:{ queue:[], idx:0, confianza:null, answered:false, results:[], filter:{unidad:"todas",grupo:"todos",dif:"todas"} },
+  simulacro:{ queue:[], idx:0, answered:false, results:[], timer:null, start:0 },
+  comparar:{ page:0, filter:"todos" },
+  rapido:{ tab:"perfiles" },
+  unidades:{ u:"U1", step:0 }
+};
+
+/* Fármacos index by id */
+const FARMA_BY_ID = Object.fromEntries(DATA_FARMACOS.map(f=>[f.id,f]));
+
+/* Shuffle */
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* Build aprender steps: group map + fichas */
+function buildAprenderSteps(){
+  const steps=[];
+  GRUPO_ORDEN.forEach(g=>{
+    const fs = DATA_FARMACOS.filter(f=>f.grupo===g);
+    if(fs.length===0) return;
+    steps.push({type:"mapa",grupo:g,farmacos:fs});
+    fs.forEach(f=>steps.push({type:"ficha",grupo:g,farmaco:f}));
+  });
+  return steps;
+}
+const APRENDER_STEPS = buildAprenderSteps();
+
+/* DOM helpers */
+const $ = sel => document.querySelector(sel);
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function icCheck(){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>'; }
+function icX(){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; }
+function icChev(){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'; }
+
+/* Progress (global) */
+function updateProgress(){
+  const bar = $('#progress-bar');
+  if(state.mode==="aprender"){
+    bar.style.width = ((state.aprender.idx+1)/APRENDER_STEPS.length*100)+'%';
+    $('#midInfo').textContent = `Fármaco ${state.aprender.idx+1} de ${APRENDER_STEPS.length} · ${state.aprender.recall?'Recuperación':'Estudio'}`;
+  } else if(state.mode==="casos"){
+    const total = state.casos.queue.length||1;
+    bar.style.width = ((state.casos.idx)/total*100)+'%';
+    $('#midInfo').textContent = `Caso ${Math.min(state.casos.idx+1,total)} de ${total}`;
+  } else if(state.mode==="simulacro"){
+    const total = state.simulacro.queue.length||1;
+    bar.style.width = ((state.simulacro.idx)/total*100)+'%';
+    $('#midInfo').textContent = `Simulacro ${Math.min(state.simulacro.idx+1,total)} de ${total}`;
+  } else if(state.mode==="comparar"){
+    bar.style.width = ((state.comparar.page+1)/Math.ceil(DATA_TABLA.length/4)*100)+'%';
+    $('#midInfo').textContent = `Tabla comparativa · pág. ${state.comparar.page+1}`;
+  } else if(state.mode==="unidades"){
+    const U = DATA_UNIDADES[state.unidades.u];
+    const total = (U.resolver?U.resolver.length:0)+2;
+    bar.style.width = ((state.unidades.step+1)/total*100)+'%';
+    $('#midInfo').textContent = `${U.titulo} · paso ${state.unidades.step+1}`;
+  } else if(state.mode==="rapido"){
+    bar.style.width = '100%';
+    $('#midInfo').textContent = 'Repaso rápido';
+  } else {
+    bar.style.width = '0%';
+    $('#midInfo').textContent = 'Menú principal';
+  }
+}
+
+/* Autofit safety net (cero scroll) */
+function fitCheck(){
+  const slide = $('#view .slide.active') || $('#view .menu');
+  if(!slide) return;
+  const scroller = slide.querySelector('.slide-scroll');
+  if(!scroller) return;
+  // Si el contenido excede, marcar como scrollable (contenedor interno) y avisar.
+  if(scroller.scrollHeight > scroller.clientHeight + 2){
+    scroller.classList.add('scrollable');
+    console.warn('Desborde interno (scroll interno) en vista:', slide.id || state.mode, scroller.scrollHeight, '>', scroller.clientHeight);
+  } else {
+    scroller.classList.remove('scrollable');
+  }
+}
+window.addEventListener('resize', ()=>setTimeout(fitCheck,50));
+
+/* ---------- Render: MENÚ ---------- */
+function renderMenu(){
+  const dom = $('#view');
+  dom.innerHTML = `
+  <div class="menu">
+    <div class="menu-hero">
+      <h1>Neuropsiquiatría y Farmacología Clínica</h1>
+      <p>Herramienta de estudio interactiva. Recuperación activa, práctica distribuida e intercalado.</p>
+    </div>
+    <div class="global-prog">
+      <span>Fármacos: ${DATA_FARMACOS.length}</span>
+      <span>Casos: ${DATA_CASOS.length}</span>
+      <span>Tabla: ${DATA_TABLA.length} filas</span>
+    </div>
+    <div class="menu-grid">
+      <button class="mode-card" data-mode="aprender"><span class="n">1 · Aprender</span><span class="d">Recorrido por unidades y grupos. Mapa + ficha por fármaco. Interruptor Estudio/Recuperación.</span><span class="p">43 fichas</span></button>
+      <button class="mode-card" data-mode="repaso"><span class="n">2 · Repaso espaciado</span><span class="d">Tarjetas en cajas Leitner (1-2-4-7-14 días). Pendientes hoy.</span><span class="p">localStorage</span></button>
+      <button class="mode-card" data-mode="casos"><span class="n">3 · Casos clínicos</span><span class="d">Banco intercalado con filtros, confianza previa, feedback en 4 pasos y autoexplicación.</span><span class="p">${DATA_CASOS.length} casos</span></button>
+      <button class="mode-card" data-mode="simulacro"><span class="n">4 · Simulacro</span><span class="d">15 casos mezclados, sin feedback hasta el final. Reporte por grupo.</span><span class="p">15 preguntas</span></button>
+      <button class="mode-card" data-mode="comparar"><span class="n">5 · Comparar</span><span class="d">Tabla comparativa paginada y filtrable. Toca una fila para abrir la ficha.</span><span class="p">${DATA_TABLA.length} filas</span></button>
+      <button class="mode-card" data-mode="rapido"><span class="n">6 · Repaso rápido</span><span class="d">7 perfiles de elección, 5 señales de alerta, 3 errores y 4 pasos para argumentar.</span><span class="p">Síntesis</span></button>
+      <button class="mode-card" data-mode="unidades"><span class="n">7 · Unidades 1 y 2</span><span class="d">Definiciones, ideas clave y árbol de decisión paso a paso.</span><span class="p">Somatomorfos · TCA</span></button>
+    </div>
+    <p class="small centro" style="margin-top:.4rem">Regla de oro: cero scroll. Si algo no cabe, se usa pestaña, acordeón o revelar.</p>
+  </div>`;
+  dom.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>startMode(b.dataset.mode)));
+  $('#topInfo').textContent='';
+  updateProgress();
+}
+
+/* ---------- Start modes ---------- */
+function startMode(mode){
+  state.mode=mode;
+  if(mode==="aprender"){ state.aprender.idx=0; state.aprender.recall=false; state.aprender.eval={}; renderAprender(); }
+  else if(mode==="repaso"){ renderRepaso(); }
+  else if(mode==="casos"){ state.casos.queue=shuffle(DATA_CASOS); state.casos.idx=0; state.casos.answered=false; state.casos.confianza=null; state.casos.results=[]; renderCasos(); }
+  else if(mode==="simulacro"){ state.simulacro.queue=shuffle(DATA_CASOS).slice(0,15); state.simulacro.idx=0; state.simulacro.answered=false; state.simulacro.results=[]; renderSimulacro(); }
+  else if(mode==="comparar"){ state.comparar.page=0; state.comparar.filter="todos"; renderComparar(); }
+  else if(mode==="rapido"){ state.rapido.tab="perfiles"; renderRapido(); }
+  else if(mode==="unidades"){ state.unidades.u="U1"; state.unidades.step=0; renderUnidades(); }
+}
+
+/* ---------- Render: APRENDER ---------- */
+function renderAprender(){
+  const step = APRENDER_STEPS[state.aprender.idx];
+  if(!step){ renderMenu(); return; }
+  const dom = $('#view');
+  if(step.type==="mapa"){
+    const f = step.farmacos;
+    dom.innerHTML = `
+    <section class="slide active" id="aprender">
+      <div class="slide-scroll">
+        <h2>${esc(GRUPO_NOMBRE[step.grupo])}</h2>
+        <p class="small">Mapa del grupo. Toca un fármaco para abrir su ficha.</p>
+        <div class="card">
+          <h3>Qué comparten</h3>
+          <p class="leer">${esc(groupCommon(step.grupo))}</p>
+        </div>
+        <div class="reveal-grid">
+          ${f.map(x=>`<button class="reveal-btn" data-fid="${x.id}"><span class="lbl">${esc(x.nombre)}</span><span class="val">${esc(x.importante)}</span></button>`).join('')}
+        </div>
+      </div>
+    </section>`;
+    dom.querySelectorAll('[data-fid]').forEach(b=>b.addEventListener('click',()=>{
+      const fid=b.dataset.fid;
+      const idx=APRENDER_STEPS.findIndex(s=>s.type==="ficha"&&s.farmaco.id===fid);
+      if(idx>=0){ state.aprender.idx=idx; renderAprender(); }
+    }));
+  } else {
+    const fa = step.farmaco;
+    dom.innerHTML = renderFichaHTML(fa, state.aprender.recall);
+    bindFicha(fa);
+  }
+  $('#topInfo').textContent = state.aprender.recall?'Modo recuperación':'Modo estudio';
+  updateProgress();
+  setTimeout(fitCheck,30);
+}
+function groupCommon(g){
+  const map={
+    ATC:"Bloquean SERT/NET y antagonizan M1, H1, alfa-1. Se diferencian por selectividad serotoninérgica (clomipramina) vs noradrenérgica (desipramina, nortriptilina) y por indicaciones específicas (TOC, enuresis).",
+    IMAO:"Inhiben la MAO. La MAO-A degrada serotonina/noradrenalina y tiramina; la MAO-B dopamina. Riesgo de crisis hipertensiva con tiramina y síndrome serotoninérgico con otros serotoninérgicos.",
+    ISRS:"Bloquean SERT de forma selectiva. Se diferencian por vida media (paroxetina corta vs fluoxetina larga), perfil de interacciones (escitalopram limpio) y seguridad en embarazo (sertralina).",
+    DUAL:"Inhiben SERT y NET de forma dosis-dependiente. Se diferencian por el balance y por indicaciones (duloxetina/milnacipran en dolor; desvenlafaxina sin CYP2D6).",
+    IRDN:"Bupropión bloquea DAT/NET sin tocar serotonina: no da disfunción sexual, pero baja el umbral convulsivo y está contraindicado en TCA/epilepsia.",
+    NaSSA:"Mirtazapina antagoniza alfa-2 y 5HT2A/C, 5HT3 y H1: sedante, ↑ apetito/peso, sin disfunción sexual ni náuseas.",
+    TIPICO:"Antagonistas D2. Los de alta potencia (haloperidol, flufenazina) dan más SEP; los de baja potencia (clorpromazina) más sedación e hipotensión. Formas depot garantizan adherencia.",
+    ATIPICO:"Antagonismo 5HT2A/D2. Se diferencian por riesgo metabólico (olanzapina/clozapina altos), SEP (risperidona >6 mg), sedación (quetiapina) y perfil (aripiprazol peso neutro, acatisia).",
+    BZD:"Moduladores alostéricos GABA-A. Se diferencian por vida media y metabolismo: lorazepam es el más seguro en hepatopatía; diazepam de vida larga; alprazolam alto potencial adictivo.",
+    ANTID:"Flumazenil revierte las BZD. Contraindicado en epilepsia con BZD crónicas o sobredosis mixta con ATC.",
+    EST:"Litio (margen estrecho, antisuicida), valproato (teratogénico) y lamotrigina (titulación lenta por Stevens-Johnson).",
+    HIPN:"Agonistas GABA-A alfa-1. Zopiclona da sabor metálico; zolpidem conductas complejas del sueño; eszopiclona mejor tolerancia.",
+    ESTIM:"Metilfenidato (bloquea DAT/NET, efectos anorexia/insomnio) y lisdexanfetamina (profármaco de acción prolongada, menor abuso).",
+    NEURO:"TEC (urgencia vital, catatonía, riesgo suicida) y EMT (depresión resistente, no invasiva, contraindicada con marcapasos)."
+  };
+  return map[g]||"";
+}
+function renderFichaHTML(fa, recall){
+  const chips = `<span class="chip g-${fa.grupo}">${esc(GRUPO_NOMBRE[fa.grupo]||fa.grupo)}</span>`;
+  if(!recall){
+    const tabs=[["queEs","Qué es"],["funcion","Mecanismo"],["indica","Indicación"],["contra","Contraindicación"],["importante","Importante"],["clave","Clave para un caso"]];
+    const first=tabs[0][0];
+    return `
+    <section class="slide active" id="aprender">
+      <div class="slide-scroll">
+        <div class="flex-between"><h2 style="margin:0">${esc(fa.nombre)}</h2>${chips}</div>
+        <div class="tabbar" role="tablist">
+          ${tabs.map(([k,l],i)=>`<button role="tab" aria-selected="${i===0}" data-tab="${k}">${l}</button>`).join('')}
+        </div>
+        <div class="tabpanel">
+          <div class="panel-body" id="panelBody">
+            ${fichaField(fa, first)}
+          </div>
+        </div>
+      </div>
+    </section>`;
+  } else {
+    const fields=[["queEs","Qué es"],["funcion","Mecanismo"],["indica","Indicación"],["contra","Contraindicación"],["importante","Importante"],["clave","Clave para un caso"]];
+    return `
+    <section class="slide active" id="aprender">
+      <div class="slide-scroll">
+        <div class="flex-between"><h2 style="margin:0">${esc(fa.nombre)}</h2>${chips}</div>
+        <p class="small">Intenta recordar cada bloque. Toca para revelar; luego autoevalúate.</p>
+        <div class="reveal-grid" id="revealGrid">
+          ${fields.map(([k,l])=>`<button class="reveal-btn" data-field="${k}"><span class="lbl">${l}</span><span class="val">${esc(fa[k])}</span></button>`).join('')}
+        </div>
+        <div class="btn-row mt" id="evalRow" style="display:none">
+          <button class="primary" data-eval="sabia">Lo sabía</button>
+          <button data-eval="dude">Dudé</button>
+          <button data-eval="no">No lo sabía</button>
+        </div>
+      </div>
+    </section>`;
+  }
+}
+function fichaField(fa, key){
+  const v=esc(fa[key]);
+  if(key==="importante") return `<div class="card marker"><strong>Importante.</strong> ${v}</div>`;
+  if(key==="contra") return `<div class="card burdeo-b"><h4>Contraindicaciones</h4><p>${v}</p></div>`;
+  if(key==="clave") return `<div class="card cafe-b"><h4>Clave para un caso</h4><p>${v}</p></div>`;
+  return `<div class="card"><p>${v}</p></div>`;
+}
+function bindFicha(fa){
+  const tabs=document.querySelectorAll('[data-tab]');
+  const body=document.getElementById('panelBody');
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(x=>x.setAttribute('aria-selected','false'));
+    t.setAttribute('aria-selected','true');
+    body.innerHTML=fichaField(fa,t.dataset.tab);
+    body.scrollTop=0;
+  }));
+  // recall mode
+  const grid=document.getElementById('revealGrid');
+  if(grid){
+    let opened=0;
+    grid.querySelectorAll('.reveal-btn').forEach(b=>b.addEventListener('click',()=>{
+      b.classList.toggle('open');
+      if(b.classList.contains('open')){ opened++; }
+      if(opened>=3){ document.getElementById('evalRow').style.display='flex'; }
+    }));
+    document.querySelectorAll('[data-eval]').forEach(b=>b.addEventListener('click',()=>{
+      state.aprender.eval[fa.id]=b.dataset.eval;
+      goNext();
+    }));
+  }
+}
+
+/* ---------- Render: REPASO ESPACIADO (Leitner) ---------- */
+const LEITNER_KEY="neurofarma_leitner_v1";
+function buildLeitnerDeck(){
+  const deck=[];
+  DATA_FARMACOS.forEach(f=>{
+    deck.push({id:"f_"+f.id, tipo:"farmaco", frente:f.nombre, reverso:`${f.funcion} · ${f.indica}`, grupo:f.grupo, fid:f.id});
+  });
+  DATA_CLAVES.perfiles.forEach((p,i)=>{
+    deck.push({id:"p_"+i, tipo:"perfil", frente:p.p, reverso:p.f, grupo:"CLAVE"});
+  });
+  DATA_CLAVES.alertas.forEach((a,i)=>{
+    deck.push({id:"a_"+i, tipo:"alerta", frente:a.s, reverso:a.d, grupo:"ALERTA"});
+  });
+  return deck;
+}
+function getLeitnerState(){
+  let s = Storage.get(LEITNER_KEY);
+  if(!s || typeof s!=="object"){ s={}; }
+  return s;
+}
+function leitnerDue(card, st){
+  const rec = st[card.id];
+  if(!rec) return true;
+  const intervalos=[1,2,4,7,14];
+  const box=Math.min(rec.box||1,5);
+  const dias=intervalos[box-1]||1;
+  return (Date.now() - (rec.last||0)) >= dias*86400000;
+}
+function renderRepaso(){
+  const dom=$('#view');
+  const deck=buildLeitnerDeck();
+  const st=getLeitnerState();
+  const due=deck.filter(c=>leitnerDue(c,st));
+  const counts=[0,0,0,0,0];
+  deck.forEach(c=>{ const r=st[c.id]; if(r){ counts[Math.min((r.box||1)-1,4)]++; } else { counts[0]++; } });
+  if(due.length===0){
+    dom.innerHTML=`<section class="slide active" id="repaso"><div class="slide-scroll">
+      <h2>Repaso espaciado</h2>
+      <div class="card card marker"><strong>No hay tarjetas pendientes hoy.</strong></div>
+      <div class="card"><h3>Distribución por caja Leitner</h3>
+        <p class="leer">Caja 1: ${counts[0]} · Caja 2: ${counts[1]} · Caja 3: ${counts[2]} · Caja 4: ${counts[3]} · Caja 5: ${counts[4]}</p>
+        <p class="small">Intervalos: 1-2-4-7-14 días. Vuelve mañana o reinicia para practicar.</p>
+      </div>
+      <div class="btn-row"><button class="primary" data-reset>Reiniciar repaso</button><button data-menu>Volver al menú</button></div>
+    </div></section>`;
+    dom.querySelector('[data-reset]').addEventListener('click',()=>{ Storage.set(LEITNER_KEY,{}); renderRepaso(); });
+    dom.querySelector('[data-menu]').addEventListener('click',()=>{ state.mode="menu"; renderMenu(); });
+    updateProgress(); return;
+  }
+  const card=due[0];
+  dom.innerHTML=`<section class="slide active" id="repaso"><div class="slide-scroll">
+    <h2>Repaso espaciado</h2>
+    <p class="small">Pendientes hoy: ${due.length} · Tarjeta tipo: ${card.tipo}</p>
+    <div class="card marker" style="min-height:120px;display:flex;flex-direction:column;justify-content:center">
+      <p class="leer" style="font-size:1rem">${esc(card.frente)}</p>
+      <div class="hidden-answer" id="revAns" style="display:none"><hr style="border:none;border-top:1px solid var(--border);margin:.5rem 0"><p class="leer"><strong>Respuesta:</strong> ${esc(card.reverso)}</p></div>
+    </div>
+    <div class="btn-row" id="revActions">
+      <button class="primary" id="btnReveal">Mostrar respuesta</button>
+    </div>
+    <div class="btn-row" id="rateRow" style="display:none">
+      <button data-rate="1">No la sabía (caja 1)</button>
+      <button data-rate="+1">Dudé (subir 1)</button>
+      <button class="primary" data-rate="+2">Lo sabía (subir 2)</button>
+    </div>
+    <p class="small">La calificación actualiza la caja Leitner y la próxima fecha de repaso.</p>
+  </div></section>`;
+  $('#btnReveal').addEventListener('click',()=>{
+    $('#revAns').style.display='block'; $('#revActions').style.display='none'; $('#rateRow').style.display='flex';
+  });
+  dom.querySelectorAll('[data-rate]').forEach(b=>b.addEventListener('click',()=>{
+    const st2=getLeitnerState(); const rec=st2[card.id]||{box:1};
+    const v=b.dataset.rate;
+    if(v==="1") rec.box=1; else if(v==="+1") rec.box=Math.min((rec.box||1)+1,5); else rec.box=Math.min((rec.box||1)+2,5);
+    rec.last=Date.now(); st2[card.id]=rec; Storage.set(LEITNER_KEY,st2); renderRepaso();
+  }));
+  updateProgress(); setTimeout(fitCheck,30);
+}
+
+/* ---------- Render: CASOS ---------- */
+function renderCasos(){
+  const dom=$('#view');
+  const q=state.casos.queue;
+  if(state.casos.idx>=q.length){ renderCasosResumen(); return; }
+  const c=q[state.casos.idx];
+  dom.innerHTML=`<section class="slide active" id="casos"><div class="slide-scroll">
+    <div class="flex-between">
+      <h2 style="margin:0">Caso clínico</h2>
+      <span class="chip g-${c.grupo}">${esc(c.grupo)} · dif ${c.dif}</span>
+    </div>
+    <div class="caso-vineta">${esc(c.vineta)}</div>
+    <p class="caso-preg">${esc(c.pregunta)}</p>
+    <div class="conf-row" id="confRow">
+      <span class="small" style="flex-basis:100%">Antes de responder, marca tu confianza:</span>
+      <button data-conf="seguro">Seguro</button>
+      <button data-conf="dudo">Dudo</button>
+      <button data-conf="adivino">Adivino</button>
+    </div>
+    <div class="opts" id="opts">${renderOpts(c)}</div>
+    <div class="fb" id="fb"></div>
+  </div></section>`;
+  bindConfianza();
+  bindOpciones(c, false);
+  updateProgress(); setTimeout(fitCheck,30);
+}
+function renderOpts(c){
+  // barajar manteniendo índice correcto
+  const arr = c.opciones.map((t,i)=>({t, correct:i===c.correcta}));
+  const sh = shuffle(arr);
+  const lets=["A","B","C","D"];
+  c._shuffled = sh;
+  return sh.map((o,i)=>`<button class="opt" data-i="${i}"><span class="letra">${lets[i]}</span><span>${esc(o.t)}</span></button>`).join('');
+}
+function bindConfianza(){
+  document.querySelectorAll('[data-conf]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-conf]').forEach(x=>x.classList.remove('sel'));
+    b.classList.add('sel'); state.casos.confianza=b.dataset.conf;
+  }));
+}
+function bindOpciones(c, simulacro){
+  const opts=document.querySelectorAll('#opts .opt');
+  opts.forEach(o=>o.addEventListener('click',()=>{
+    if(state.casos.answered && !simulacro) return;
+    if(simulacro && state.simulacro.answered) return;
+    const i=+o.dataset.i;
+    const chosen=c._shuffled[i];
+    if(!simulacro){
+      if(!state.casos.confianza){ alert('Marca tu confianza antes de responder.'); return; }
+      state.casos.answered=true;
+      opts.forEach(x=>{ x.disabled=true; if(c._shuffled[+x.dataset.i].correct) x.classList.add('correct'); else if(x===o) x.classList.add('incorrect'); });
+      const fb=$('#fb'); fb.classList.add('show', chosen.correct?'ok':'no');
+      fb.innerHTML=renderFeedback(c, chosen.correct, state.casos.confianza);
+      state.casos.results.push({id:c.id, grupo:c.grupo, ok:chosen.correct, conf:state.casos.confianza});
+      bindFichaLink(c);
+      const nextBtn=el('<button class="primary mt">Siguiente caso ▶</button>');
+      nextBtn.addEventListener('click',()=>{ state.casos.idx++; state.casos.answered=false; state.casos.confianza=null; renderCasos(); });
+      fb.appendChild(nextBtn);
+    }
+  }));
+}
+function renderFeedback(c, ok, conf){
+  const lets=["A","B","C","D"];
+  const correctaTxt = c.opciones[c.correcta];
+  let html = `<h4>${ok?icCheck()+' Correcto':' '+icX()+' Incorrecto'} — ${ok?'Respuesta correcta':'Respuesta correcta: '+esc(correctaTxt)}</h4>`;
+  html += `<p class="small"><strong>Confianza declarada:</strong> ${conf||'—'} · <strong>Resultado:</strong> ${ok?'acierto':'error'}</p>`;
+  html += `<h4 style="margin-top:.4rem">Argumentación en 4 pasos</h4><ol>${c.pasos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`;
+  if(c.porQueNo){
+    html += `<h4>Por qué NO las otras</h4>`;
+    Object.keys(c.porQueNo).forEach(k=>{
+      const idx=+k; const letra=lets[idx]||'';
+      html += `<p class="distractor"><strong>${letra})</strong> ${esc(c.porQueNo[k])}</p>`;
+    });
+  }
+  html += `<p class="small mt"><strong>Trampa que evalúa:</strong> ${esc(c.trampa||'')}</p>`;
+  html += `<p class="small"><strong>Fármacos relacionados:</strong> ${(c.relacionados||[]).map(r=>`<button class="ghost" data-fid="${r}">${esc(FARMA_BY_ID[r]?FARMA_BY_ID[r].nombre:r)}</button>`).join(' ')}</p>`;
+  return html;
+}
+function bindFichaLink(c){
+  document.querySelectorAll('#fb [data-fid]').forEach(b=>b.addEventListener('click',()=>{
+    const idx=APRENDER_STEPS.findIndex(s=>s.type==="ficha"&&s.farmaco.id===b.dataset.fid);
+    if(idx>=0){ state.mode="aprender"; state.aprender.idx=idx; state.aprender.recall=false; renderAprender(); }
+  }));
+}
+function renderCasosResumen(){
+  const dom=$('#view'); const r=state.casos.results;
+  const ok=r.filter(x=>x.ok).length;
+  const byGrupo={}; r.forEach(x=>{ byGrupo[x.grupo]=byGrupo[x.grupo]||{n:0,ok:0}; byGrupo[x.grupo].n++; if(x.ok) byGrupo[x.grupo].ok++; });
+  const calib={}; r.forEach(x=>{ calib[x.conf]=calib[x.conf]||{n:0,ok:0}; calib[x.conf].n++; if(x.ok) calib[x.conf].ok++; });
+  dom.innerHTML=`<section class="slide active" id="casos"><div class="slide-scroll">
+    <h2>Resumen de casos</h2>
+    <div class="card marker"><strong>Aciertos:</strong> ${ok} / ${r.length} (${r.length?Math.round(ok/r.length*100):0}%)</div>
+    <div class="card"><h3>Calibración (confianza vs acierto)</h3>
+      ${Object.keys(calib).map(k=>`<p class="leer">${k}: ${calib[k].ok}/${calib[k].n} aciertos</p>`).join('')||'<p class="small">Sin datos.</p>'}
+    </div>
+    <div class="card"><h3>Por grupo</h3>
+      ${Object.keys(byGrupo).map(g=>`<p class="leer">${g}: ${byGrupo[g].ok}/${byGrupo[g].n}</p>`).join('')}
+    </div>
+    <div class="btn-row"><button class="primary" data-reiniciar>Reiniciar casos</button><button data-menu>Menú</button></div>
+  </div></section>`;
+  dom.querySelector('[data-reiniciar]').addEventListener('click',()=>startMode("casos"));
+  dom.querySelector('[data-menu]').addEventListener('click',()=>{ state.mode="menu"; renderMenu(); });
+  updateProgress(); setTimeout(fitCheck,30);
+}
+
+/* ---------- Render: SIMULACRO ---------- */
+function renderSimulacro(){
+  const dom=$('#view');
+  const q=state.simulacro.queue;
+  if(state.simulacro.idx>=q.length){ renderSimulacroResumen(); return; }
+  const c=q[state.simulacro.idx];
+  dom.innerHTML=`<section class="slide active" id="simulacro"><div class="slide-scroll">
+    <div class="flex-between"><h2 style="margin:0">Simulacro</h2><span class="chip">${state.simulacro.idx+1}/${q.length}</span></div>
+    <div class="caso-vineta">${esc(c.vineta)}</div>
+    <p class="caso-preg">${esc(c.pregunta)}</p>
+    <div class="opts" id="opts">${renderOpts(c)}</div>
+    <div class="btn-row mt"><button class="primary" id="btnConfirm" disabled>Confirmar y avanzar</button></div>
+    <p class="small">Sin feedback hasta el final. Marca una opción y confirma.</p>
+  </div></section>`;
+  let selected=null;
+  document.querySelectorAll('#opts .opt').forEach(o=>o.addEventListener('click',()=>{
+    document.querySelectorAll('#opts .opt').forEach(x=>x.classList.remove('correct'));
+    o.classList.add('correct'); selected=+o.dataset.i; $('#btnConfirm').disabled=false;
+  }));
+  $('#btnConfirm').addEventListener('click',()=>{
+    if(selected==null) return;
+    const chosen=c._shuffled[selected];
+    state.simulacro.results.push({id:c.id, grupo:c.grupo, ok:chosen.correct, chosen:chosen.t, correcta:c.opciones[c.correcta], vineta:c.vineta, pasos:c.pasos});
+    state.simulacro.idx++; selected=null; renderSimulacro();
+  });
+  updateProgress(); setTimeout(fitCheck,30);
+}
+function renderSimulacroResumen(){
+  const dom=$('#view'); const r=state.simulacro.results;
+  const ok=r.filter(x=>x.ok).length;
+  const byGrupo={}; r.forEach(x=>{ byGrupo[x.grupo]=byGrupo[x.grupo]||{n:0,ok:0}; byGrupo[x.grupo].n++; if(x.ok) byGrupo[x.grupo].ok++; });
+  dom.innerHTML=`<section class="slide active" id="simulacro"><div class="slide-scroll">
+    <h2>Reporte del simulacro</h2>
+    <div class="card marker"><strong>Resultado:</strong> ${ok} / ${r.length} (${r.length?Math.round(ok/r.length*100):0}%)</div>
+    <div class="card"><h3>Por grupo</h3>${Object.keys(byGrupo).map(g=>`<p class="leer">${g}: ${byGrupo[g].ok}/${byGrupo[g].n}</p>`).join('')}</div>
+    <div class="card"><h3>Errores y explicación</h3>
+      ${r.filter(x=>!x.ok).map(x=>`<div class="mb"><p class="leer"><strong>${esc(x.grupo)}</strong> — elegiste: ${esc(x.chosen)} · correcta: ${esc(x.correcta)}</p><p class="small">${esc(x.vineta)}</p><p class="small">${x.pasos.map(p=>'· '+esc(p)).join('<br>')}</p></div>`).join('')||'<p class="small">Sin errores.</p>'}
+    </div>
+    <div class="btn-row"><button class="primary" data-reiniciar>Nuevo simulacro</button><button data-menu>Menú</button></div>
+  </div></section>`;
+  dom.querySelector('[data-reiniciar]').addEventListener('click',()=>startMode("simulacro"));
+  dom.querySelector('[data-menu]').addEventListener('click',()=>{ state.mode="menu"; renderMenu(); });
+  updateProgress(); setTimeout(fitCheck,30);
+}
+
+/* ---------- Render: COMPARAR ---------- */
+function renderComparar(){
+  const dom=$('#view');
+  const filt=state.comparar.filter;
+  let rows = DATA_TABLA.filter(r=>filt==="todos"||r.tipo===filt);
+  const perPage=4;
+  const totalPages=Math.max(1,Math.ceil(rows.length/perPage));
+  if(state.comparar.page>=totalPages) state.comparar.page=totalPages-1;
+  const start=state.comparar.page*perPage;
+  const page=rows.slice(start,start+perPage);
+  const grupos=[...new Set(DATA_TABLA.map(r=>r.tipo))];
+  dom.innerHTML=`<section class="slide active" id="comparar"><div class="slide-scroll">
+    <h2>Tabla comparativa</h2>
+    <div class="btn-row" style="gap:.25rem">
+      <button class="${filt==='todos'?'primary':''}" data-f="todos" style="font-size:.75rem;padding:.35rem .6rem">Todos</button>
+      ${grupos.map(g=>`<button class="${filt===g?'primary':''}" data-f="${g}" style="font-size:.75rem;padding:.35rem .6rem">${esc(g)}</button>`).join('')}
+    </div>
+    <p class="small">Página ${state.comparar.page+1} de ${totalPages} · ${rows.length} filas</p>
+    <div class="tabla-page">
+      ${page.map(r=>`<button class="rowcard" data-farmaco="${esc(r.farmaco)}" style="text-align:left">
+        <div class="grp">${esc(r.tipo)}</div>
+        <div class="nom">${esc(r.farmaco)}</div>
+        <div class="meta"><b>Mec:</b> ${esc(r.mec)}<br><b>Ind:</b> ${esc(r.ind)}<br><b>Riesgo:</b> ${esc(r.riesgo)}<br><b>Vigilar:</b> ${esc(r.vig)}</div>
+      </button>`).join('')}
+    </div>
+    <div class="btn-row mt">
+      <button data-page="-1" ${state.comparar.page===0?'disabled':''}>◀ Página</button>
+      <button data-page="1" ${state.comparar.page>=totalPages-1?'disabled':''}>Página ▶</button>
+    </div>
+  </div></section>`;
+  dom.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{ state.comparar.filter=b.dataset.f; state.comparar.page=0; renderComparar(); }));
+  dom.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{ state.comparar.page+=+b.dataset.page; renderComparar(); }));
+  dom.querySelectorAll('[data-farmaco]').forEach(b=>b.addEventListener('click',()=>{
+    const name=b.dataset.farmaco.toLowerCase();
+    const f=DATA_FARMACOS.find(x=>x.nombre.toLowerCase().includes(name.split(' ')[0])||name.includes(x.nombre.toLowerCase().split(' ')[0]));
+    if(f){ const idx=APRENDER_STEPS.findIndex(s=>s.type==="ficha"&&s.farmaco.id===f.id); if(idx>=0){ state.mode="aprender"; state.aprender.idx=idx; state.aprender.recall=false; renderAprender(); } }
+  }));
+  updateProgress(); setTimeout(fitCheck,30);
+}
+
+/* ---------- Render: REPASO RÁPIDO ---------- */
+function renderRapido(){
+  const dom=$('#view');
+  const tab=state.rapido.tab;
+  let body="";
+  if(tab==="perfiles"){
+    body=DATA_CLAVES.perfiles.map((p,i)=>`<div class="card"><p class="leer"><strong>${i+1}. ${esc(p.p)}</strong></p><button class="reveal-btn" data-rev="${i}" style="width:100%"><span class="lbl">Adivina el fármaco</span><span class="val"><strong>${esc(p.f)}</strong> — ${esc(p.why)}</span></button></div>`).join('');
+  } else if(tab==="alertas"){
+    body=`<div class="flip-grid">${DATA_CLAVES.alertas.map((a,i)=>`<div class="flip" data-flip="${i}"><div class="flip-inner"><div class="flip-face flip-front"><span class="t">Señal ${i+1}</span><span class="s">${esc(a.s)}</span></div><div class="flip-face flip-back"><span class="t">Qué es</span><span class="s">${esc(a.d)}</span></div></div></div>`).join('')}</div>`;
+  } else if(tab==="errores"){
+    body=DATA_CLAVES.errores.map((e,i)=>`<div class="card marker mb"><strong>Error ${i+1}:</strong> ${esc(e.e)}<br><span class="small">${esc(e.d)}</span></div>`).join('');
+  } else {
+    body=DATA_CLAVES.pasos.map(p=>`<div class="card"><strong>${esc(p.n)}</strong> — ${esc(p.t)}</div>`).join('')+
+      `<div class="note mt"><strong>Ejemplo aplicado:</strong> “Se elige Duloxetina (1) porque inhibe SERT y NET (2), abarcando ánimo deprimido y dolor en fibromialgia (3); se psicoeduca sobre latencia de 2-4 semanas y se vigila función hepática (4).”</div>`;
+  }
+  dom.innerHTML=`<section class="slide active" id="rapido"><div class="slide-scroll">
+    <h2>Repaso rápido</h2>
+    <div class="tabbar">
+      <button data-t="perfiles" aria-selected="${tab==='perfiles'}">7 perfiles</button>
+      <button data-t="alertas" aria-selected="${tab==='alertas'}">5 alertas</button>
+      <button data-t="errores" aria-selected="${tab==='errores'}">3 errores</button>
+      <button data-t="pasos" aria-selected="${tab==='pasos'}">4 pasos</button>
+    </div>
+    <div class="tabpanel"><div class="panel-body">${body}</div></div>
+  </div></section>`;
+  dom.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{ state.rapido.tab=b.dataset.t; renderRapido(); }));
+  dom.querySelectorAll('[data-rev]').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('open')));
+  dom.querySelectorAll('[data-flip]').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('open')));
+  updateProgress(); setTimeout(fitCheck,30);
+}
+
+/* ---------- Render: UNIDADES 1 y 2 ---------- */
+function renderUnidades(){
+  const dom=$('#view');
+  const U=DATA_UNIDADES[state.unidades.u];
+  const step=state.unidades.step;
+  let body="";
+  if(step===0){
+    body=`<div class="card"><h3>Introducción</h3><p class="leer">${esc(U.intro)}</p></div>
+      <div class="card"><h3>Definiciones</h3>${U.definiciones.map(d=>`<p class="leer"><strong>${esc(d.t)}:</strong> ${esc(d.d)}</p>`).join('')}</div>
+      ${U.ideas?`<div class="card"><h3>Ideas clave</h3>${U.ideas.map(i=>`<p class="leer">· ${esc(i)}</p>`).join('')}</div>`:''}
+      ${U.neuro?`<div class="card"><h3>Neurobiología</h3>${U.neuro.map(i=>`<p class="leer">· ${esc(i)}</p>`).join('')}</div>`:''}
+      ${U.signos?`<div class="card"><h3>Signos de purgas</h3>${U.signos.map(i=>`<p class="leer">· ${esc(i)}</p>`).join('')}</div>`:''}
+      ${U.psico?`<div class="card"><h3>Psicopatología de AN</h3>${U.psico.map(i=>`<p class="leer">· ${esc(i)}</p>`).join('')}</div>`:''}`;
+  } else {
+    const r=U.resolver[step-1];
+    body=`<div class="card marker"><h3>${esc(r.p)}</h3><p class="leer">${esc(r.d)}</p></div>
+      <p class="small">Paso ${step} de ${U.resolver.length} del árbol de decisión.</p>`;
+  }
+  dom.innerHTML=`<section class="slide active" id="unidades"><div class="slide-scroll">
+    <div class="flex-between"><h2 style="margin:0">${esc(U.titulo)}</h2>
+      <div class="btn-row"><button data-u="U1" class="${state.unidades.u==='U1'?'primary':''}" style="font-size:.75rem;padding:.3rem .5rem">U1</button><button data-u="U2" class="${state.unidades.u==='U2'?'primary':''}" style="font-size:.75rem;padding:.3rem .5rem">U2</button></div>
+    </div>
+    ${body}
+    <div class="btn-row mt">
+      <button data-step="-1" ${step===0?'disabled':''}>◀ Anterior</button>
+      <button class="primary" data-step="1" ${step>=U.resolver.length?'disabled':''}>Siguiente ▶</button>
+    </div>
+  </div></section>`;
+  dom.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>{ state.unidades.u=b.dataset.u; state.unidades.step=0; renderUnidades(); }));
+  dom.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{ state.unidades.step=Math.max(0,Math.min(U.resolver.length,state.unidades.step+(+b.dataset.step))); renderUnidades(); }));
+  updateProgress(); setTimeout(fitCheck,30);
+}
+
+/* ---------- Navegación global ---------- */
+function goNext(){
+  if(state.mode==="aprender"){
+    if(state.aprender.idx<APRENDER_STEPS.length-1){ state.aprender.idx++; renderAprender(); }
+  } else if(state.mode==="casos"){
+    if(state.casos.idx<state.casos.queue.length-1){ state.casos.idx++; state.casos.answered=false; state.casos.confianza=null; renderCasos(); }
+  } else if(state.mode==="simulacro"){
+    // handled inside
+  } else if(state.mode==="comparar"){
+    state.comparar.page++; renderComparar();
+  } else if(state.mode==="unidades"){
+    const U=DATA_UNIDADES[state.unidades.u]; state.unidades.step=Math.min(U.resolver.length,state.unidades.step+1); renderUnidades();
+  }
+}
+function goPrev(){
+  if(state.mode==="aprender"){
+    if(state.aprender.idx>0){ state.aprender.idx--; renderAprender(); }
+  } else if(state.mode==="casos"){
+    if(state.casos.idx>0){ state.casos.idx--; state.casos.answered=false; state.casos.confianza=null; renderCasos(); }
+  } else if(state.mode==="comparar"){
+    state.comparar.page=Math.max(0,state.comparar.page-1); renderComparar();
+  } else if(state.mode==="unidades"){
+    state.unidades.step=Math.max(0,state.unidades.step-1); renderUnidades();
+  }
+}
+$('#btnNext').addEventListener('click',goNext);
+$('#btnPrev').addEventListener('click',goPrev);
+$('#btnHome').addEventListener('click',()=>{ state.mode="menu"; renderMenu(); });
+
+/* Teclado */
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'){ e.preventDefault(); goNext(); }
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){ e.preventDefault(); goPrev(); }
+  else if(e.key==='Escape' && !window.__fsJustChanged){ state.mode="menu"; renderMenu(); }
+});
+/* Táctil horizontal */
+let tx=0,ty=0;
+document.addEventListener('touchstart',e=>{tx=e.changedTouches[0].screenX;ty=e.changedTouches[0].screenY;},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].screenX-tx, dy=e.changedTouches[0].screenY-ty;
+  if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>60){ if(dx<0) goNext(); else goPrev(); }
+},{passive:true});
+
+/* Pantalla completa nativa */
+(function(){
+  const root = document.documentElement;
+  const btn  = document.getElementById('btnFs');
+  const icIn = document.getElementById('icFsIn');
+  const icOut= document.getElementById('icFsOut');
+  const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  const isFs  = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  async function enter(){
+    try{
+      if(root.requestFullscreen) await root.requestFullscreen({navigationUI:'hide'});
+      else root.webkitRequestFullscreen();
+    }catch(e){ console.warn('No se pudo entrar a pantalla completa:', e); }
+  }
+  async function exit(){
+    try{
+      if(document.exitFullscreen) await document.exitFullscreen();
+      else document.webkitExitFullscreen();
+    }catch(e){ console.warn(e); }
+  }
+  window.toggleFs = () => isFs() ? exit() : enter();
+  function sync(){
+    const on = isFs();
+    icIn.style.display  = on ? 'none' : '';
+    icOut.style.display = on ? '' : 'none';
+    btn.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa');
+    btn.title = on ? 'Salir (Esc o F)' : 'Pantalla completa (tecla F)';
+    window.__fsJustChanged = true;
+    setTimeout(()=>{ window.__fsJustChanged = false; }, 400);
+    setTimeout(()=>{ if(typeof fitCheck==='function') fitCheck(); }, 150);
+  }
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+  if(canFs){ btn.hidden = false; btn.addEventListener('click', window.toggleFs); }
+  document.addEventListener('keydown', e=>{
+    const t = e.target;
+    if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.isContentEditable)) return;
+    if((e.key==='f' || e.key==='F') && !e.ctrlKey && !e.metaKey && !e.altKey){
+      e.preventDefault(); window.toggleFs();
+    }
+  });
+  window.addEventListener('resize', ()=>{ if(typeof fitCheck==='function') fitCheck(); });
+})();
+/* AJUSTE-TAMANO-V1: la letra de la ficha crece hasta llenar el espacio sin scroll */
+(function(){
+  function fitFicha(){
+    const body = document.getElementById('panelBody');
+    if(!body) return;
+    const card = body.querySelector('.card');
+    if(!card || body.clientHeight < 40) return;
+    const minDim = Math.min(window.innerWidth, window.innerHeight);
+    let size = Math.max(20, Math.min(44, minDim * 0.06));
+    const MIN = 15;
+    card.style.setProperty('--fit-fs', size + 'px');
+    while(body.scrollHeight > body.clientHeight + 1 && size > MIN){
+      size -= 1;
+      card.style.setProperty('--fit-fs', size + 'px');
+    }
+  }
+  let raf = 0;
+  function schedule(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(fitFicha); }
+  const view = document.getElementById('view');
+  if(view){ new MutationObserver(schedule).observe(view, {childList:true, subtree:true}); }
+  window.addEventListener('resize', schedule);
+  document.addEventListener('fullscreenchange', ()=>setTimeout(schedule, 200));
+  document.addEventListener('webkitfullscreenchange', ()=>setTimeout(schedule, 200));
+  schedule();
+})();
+/* Init */
+renderMenu();
+setTimeout(fitCheck,60);
+</script>
+</body>
+</html>
