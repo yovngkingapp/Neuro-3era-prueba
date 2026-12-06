@@ -1205,7 +1205,58 @@ const APRENDER_STEPS = buildAprenderSteps();
 /* DOM helpers */
 const $ = sel => document.querySelector(sel);
 function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+/* Amplía abreviaturas al mostrarlas; no modifica datos, diseño ni navegación. */
+const SIGLAS_EXPLICADAS = [
+  ['CYP2D6','enzima citocromo P450 2D6 (CYP2D6)'],
+  ['ISRSN','inhibidores de la recaptación de serotonina y noradrenalina (ISRSN)'],
+  ['ISRS','inhibidores selectivos de la recaptación de serotonina (ISRS)'],
+  ['IMAO','inhibidores de la monoaminooxidasa (IMAO)'],
+  ['ATC','antidepresivos tricíclicos (ATC)'],
+  ['IRDN','inhibidor de la recaptación de dopamina y noradrenalina (IRDN)'],
+  ['NaSSA','antidepresivo noradrenérgico y serotoninérgico específico (NaSSA)'],
+  ['SERT','transportador de serotonina (SERT)'],
+  ['NET','transportador de noradrenalina (NET)'],
+  ['DAT','transportador de dopamina (DAT)'],
+  ['GABA-A','receptor de ácido gamma-aminobutírico tipo A (GABA-A)'],
+  ['MAO-A','monoaminooxidasa tipo A (MAO-A)'],
+  ['MAO-B','monoaminooxidasa tipo B (MAO-B)'],
+  ['MAO','monoaminooxidasa (MAO)'],
+  ['TDAH','trastorno por déficit de atención e hiperactividad (TDAH)'],
+  ['TOC','trastorno obsesivo-compulsivo (TOC)'],
+  ['TAG','trastorno de ansiedad generalizada (TAG)'],
+  ['TSS','trastorno de síntomas somáticos (TSS)'],
+  ['BZD','benzodiacepinas (BZD)'],
+  ['TCA','trastornos de la conducta alimentaria (TCA)'],
+  ['TEC','terapia electroconvulsiva (TEC)'],
+  ['EMT','estimulación magnética transcraneal (EMT)'],
+  ['SNC','sistema nervioso central (SNC)'],
+  ['SEP','síntomas extrapiramidales (SEP)'],
+  ['QTc','intervalo QT corregido (QTc)'],
+  ['QT','intervalo QT (QT)'],
+  ['TSH','hormona estimulante de la tiroides (TSH)'],
+  ['IMC','índice de masa corporal (IMC)'],
+  ['D2','receptor dopaminérgico D2 (D2)'],
+  ['D4','receptor dopaminérgico D4 (D4)'],
+  ['M1','receptor muscarínico M1 (M1)'],
+  ['H1','receptor histaminérgico H1 (H1)'],
+  ['5HT1A','receptor serotoninérgico 5-HT1A (5HT1A)'],
+  ['5HT2A','receptor serotoninérgico 5-HT2A (5HT2A)'],
+  ['5HT2C','receptor serotoninérgico 5-HT2C (5HT2C)'],
+  ['5HT3','receptor serotoninérgico 5-HT3 (5HT3)'],
+  ['alfa-1','receptor adrenérgico alfa-1 (alfa-1)'],
+  ['alfa-2','receptor adrenérgico alfa-2 (alfa-2)']
+];
+function explicarSiglas(texto){
+  let resultado=String(texto);
+  for(const [sigla, expansion] of SIGLAS_EXPLICADAS){
+    const patron=sigla==='MAO'
+      ? /\\bMAO\\b(?!-)/g
+      : new RegExp(`\\b${sigla.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&')}\\b`,'g');
+    resultado=resultado.replace(patron, expansion);
+  }
+  return resultado;
+}
+function esc(s){ return explicarSiglas(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function icCheck(){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>'; }
 function icX(){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; }
 function icChev(){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'; }
